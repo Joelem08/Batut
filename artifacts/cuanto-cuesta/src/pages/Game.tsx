@@ -103,15 +103,15 @@ const T = {
     nivel2: "Uf, un poco lejos...",
     nivel3: "¡Ni de broma!",
     wa: (
-      nombre: string,
+      _nombre: string,
       estrellas: string,
-      precio: number,
-      real: number,
+      _precio: number,
+      _real: number,
       racha: number
     ) => {
       const numStars = [...estrellas].filter((c) => c === "⭐").length;
-      const starLabel = numStars > 0 ? `${numStars} estrellas ⭐` : "💀 0 estrellas";
-      return `🏷️ BATUT! — adivina el precio\n\n¡He sacado ${starLabel} en BATUT! 🔥\n¡Llevo una racha de ${racha} días!\n\nProducto: ${nombre}\nMi apuesta: ${precio}€ · Real: ${real}€\n\n¡Juega tú también! ${URL_WEB}`;
+      const starLabel = numStars > 0 ? `${numStars} estrellas ⭐` : "0 estrellas 💀";
+      return `He sacado ${starLabel} en BATUT! 🔥 Llevo una racha de ${racha} dias! Adivina tu el precio de hoy aqui: ${URL_WEB}`;
     },
   },
   cat: {
@@ -136,15 +136,15 @@ const T = {
     nivel2: "Uf, una mica lluny...",
     nivel3: "Ni de broma!",
     wa: (
-      nombre: string,
+      _nombre: string,
       estrellas: string,
-      precio: number,
-      real: number,
+      _precio: number,
+      _real: number,
       racha: number
     ) => {
       const numStars = [...estrellas].filter((c) => c === "⭐").length;
-      const starLabel = numStars > 0 ? `${numStars} estrelles ⭐` : "💀 0 estrelles";
-      return `🏷️ BATUT! — endevina el preu\n\nHe tret ${starLabel} a BATUT! 🔥\nPorto una ratxa de ${racha} dies!\n\nProducte: ${nombre}\nLa meva aposta: ${precio}€ · Real: ${real}€\n\nJuga tu també! ${URL_WEB}`;
+      const starLabel = numStars > 0 ? `${numStars} estrelles ⭐` : "0 estrelles 💀";
+      return `He tret ${starLabel} a BATUT! 🔥 Porto una ratxa de ${racha} dies! Endevina tu el preu d'avui aqui: ${URL_WEB}`;
     },
   },
 };
