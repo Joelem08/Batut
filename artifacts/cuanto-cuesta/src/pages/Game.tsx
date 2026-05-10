@@ -108,8 +108,11 @@ const T = {
       precio: number,
       real: number,
       racha: number
-    ) =>
-      `🏷️ BATUT! — adivina el precio\n\nProducto: ${nombre}\nMi apuesta: ${precio}€\nPrecio real: ${real}€\n\n${estrellas}\n\n¡Llevo una racha de ${racha} días en BATUT! 🔥\n\n¡Juega tú también! ${URL_WEB}`,
+    ) => {
+      const numStars = [...estrellas].filter((c) => c === "⭐").length;
+      const starLabel = numStars > 0 ? `${numStars} estrellas ⭐` : "💀 0 estrellas";
+      return `🏷️ BATUT! — adivina el precio\n\n¡He sacado ${starLabel} en BATUT! 🔥\n¡Llevo una racha de ${racha} días!\n\nProducto: ${nombre}\nMi apuesta: ${precio}€ · Real: ${real}€\n\n¡Juega tú también! ${URL_WEB}`;
+    },
   },
   cat: {
     retodiario: "REPTE DIARI",
@@ -138,8 +141,11 @@ const T = {
       precio: number,
       real: number,
       racha: number
-    ) =>
-      `🏷️ BATUT! — endevina el preu\n\nProducte: ${nombre}\nLa meva aposta: ${precio}€\nPreu real: ${real}€\n\n${estrellas}\n\nPorto una ratxa de ${racha} dies a BATUT! 🔥\n\nJuga tu també! ${URL_WEB}`,
+    ) => {
+      const numStars = [...estrellas].filter((c) => c === "⭐").length;
+      const starLabel = numStars > 0 ? `${numStars} estrelles ⭐` : "💀 0 estrelles";
+      return `🏷️ BATUT! — endevina el preu\n\nHe tret ${starLabel} a BATUT! 🔥\nPorto una ratxa de ${racha} dies!\n\nProducte: ${nombre}\nLa meva aposta: ${precio}€ · Real: ${real}€\n\nJuga tu també! ${URL_WEB}`;
+    },
   },
 };
 type Lang = "esp" | "cat";
@@ -286,7 +292,7 @@ export default function Game() {
   const yaParticipo = false; // ← TEMPORAL: desactivado para pruebas
   // ─────────────────────────────────────────────────────────
 
-  const [lang, setLang] = useState<Lang>(guardado?.lang ?? "esp");
+  const [lang, setLang] = useState<Lang>(guardado?.lang ?? "cat");
   const [precio, setPrecio] = useState(guardado?.precio ?? 500);
   const [apostado, setApostado] = useState(yaParticipo);
   const [racha, setRacha] = useState(computeStreak(getStreak()));
