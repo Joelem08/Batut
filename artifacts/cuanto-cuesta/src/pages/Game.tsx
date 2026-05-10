@@ -1,18 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
+import { RETO_HOY } from "@/config/retos";
 
-// ============================================================
-//  CONFIGURACIÓN — Cambia estos valores para el reto de hoy
-// ============================================================
-const NOMBRE = "Ladrillo Supremo";
-const DESCRIPCION = "Supreme — Edición limitada 2016";
-const CATEGORIA = "Coleccionismo";
-const PRECIO_REAL = 150;
-const URL_IMAGEN =
-  "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1000";
-const EXPLICACION_PRODUCTO =
-  "Lanzado por la marca Supreme en 2016, este ladrillo de arcilla se convirtió en un icono del hype, llegando a revenderse por cientos de euros a pesar de ser un objeto de construcción común.";
+// ── URL de la web (para compartir) ───────────────────────────
 const URL_WEB = "https://batut.replit.app";
-// ============================================================
 
 // ── Paleta de marca ──────────────────────────────────────────
 const CHOCO = "#3D151C";
@@ -22,6 +12,7 @@ const VANILLA = "#FFFECD";
 const HOY = new Date().toISOString().slice(0, 10);
 const LS_GAME_KEY = `batut-${HOY}`;
 const LS_STREAK_KEY = "batut-streak";
+const LS_WELCOME_KEY = "batut-welcomed";
 
 // ── Racha ────────────────────────────────────────────────────
 interface StreakData {
@@ -74,6 +65,20 @@ function guardar(precio: number, lang: Lang) {
   } catch {}
 }
 
+// ── Bienvenida ───────────────────────────────────────────────
+function hasSeenWelcome(): boolean {
+  try {
+    return localStorage.getItem(LS_WELCOME_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function markWelcomeSeen() {
+  try {
+    localStorage.setItem(LS_WELCOME_KEY, "1");
+  } catch {}
+}
+
 // ── Traducciones ─────────────────────────────────────────────
 const T = {
   esp: {
@@ -88,6 +93,7 @@ const T = {
     vuelvemañana: "¡Vuelve mañana para el siguiente reto!",
     racha: "Racha",
     porqueTitle: "¿Por qué cuesta esto?",
+    jugar: "¡A JUGAR!",
     nivel0: "¡Increíble! Lo has clavado.",
     nivel1: "¡Casi! Muy cerca.",
     nivel2: "Uf, un poco lejos...",
@@ -113,6 +119,7 @@ const T = {
     vuelvemañana: "Torna demà per al següent repte!",
     racha: "Ratxa",
     porqueTitle: "Per què costa això?",
+    jugar: "A JUGAR!",
     nivel0: "¡Increïble! L'has clavat.",
     nivel1: "Quasi! Molt a prop.",
     nivel2: "Uf, una mica lluny...",
@@ -142,6 +149,78 @@ function getFeedback(
   return { titulo: t.nivel3, estrellas: "💀" };
 }
 
+// ── Popup de bienvenida ───────────────────────────────────────
+function WelcomePopup({ onClose }: { onClose: () => void }) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-6"
+      style={{ backgroundColor: "rgba(61,21,28,0.55)", backdropFilter: "blur(4px)" }}
+    >
+      <div
+        className="w-full max-w-xs rounded-3xl p-8 flex flex-col items-center gap-5 border"
+        style={{ backgroundColor: VANILLA, borderColor: `${CHOCO}20` }}
+      >
+        {/* Logo */}
+        <h2
+          className="leading-none"
+          style={{
+            color: CHOCO,
+            fontFamily: "'Anton', 'Impact', sans-serif",
+            fontSize: "3rem",
+            letterSpacing: "0.01em",
+          }}
+        >
+          BATUT!
+        </h2>
+
+        {/* Texto bilingüe */}
+        <div className="text-center space-y-3">
+          <p
+            className="text-base font-bold leading-snug"
+            style={{ color: CHOCO }}
+          >
+            ¿Adivinarás el precio real?
+            <br />
+            <span className="font-normal opacity-70 text-sm">
+              Un intento al día.
+            </span>
+          </p>
+
+          <div
+            className="w-full border-t"
+            style={{ borderColor: `${CHOCO}15` }}
+          />
+
+          <p
+            className="text-base font-bold leading-snug"
+            style={{ color: CHOCO }}
+          >
+            Endevinaràs el preu real?
+            <br />
+            <span className="font-normal opacity-70 text-sm">
+              Un intent al dia.
+            </span>
+          </p>
+        </div>
+
+        {/* Botón */}
+        <button
+          onClick={onClose}
+          className="w-full font-black text-lg py-4 rounded-2xl tracking-widest active:scale-95 transition-transform duration-100 select-none"
+          style={{
+            backgroundColor: CHOCO,
+            color: VANILLA,
+            fontFamily: "'Anton', 'Impact', sans-serif",
+            letterSpacing: "0.05em",
+          }}
+        >
+          ¡A JUGAR!
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─────────────────────────────────────────────────────────────
 export default function Game() {
   const guardado = getGuardado();
@@ -156,9 +235,11 @@ export default function Game() {
   const [precio, setPrecio] = useState(guardado?.precio ?? 500);
   const [apostado, setApostado] = useState(yaParticipo);
   const [racha, setRacha] = useState(computeStreak(getStreak()));
+  const [showWelcome, setShowWelcome] = useState(!hasSeenWelcome());
 
   const t = T[lang];
-  const feedback = getFeedback(precio, PRECIO_REAL, t);
+  const { nombre, descripcion, categoria, precioReal, urlImagen, explicacion } = RETO_HOY;
+  const feedback = getFeedback(precio, precioReal, t);
   const porcentaje = (precio / 1000) * 100;
 
   // Limpia entradas de días anteriores
@@ -185,370 +266,380 @@ export default function Game() {
     setApostado(true);
   };
 
+  const handleCloseWelcome = () => {
+    markWelcomeSeen();
+    setShowWelcome(false);
+  };
+
   const waText = encodeURIComponent(
-    t.wa(NOMBRE, feedback.estrellas, precio, PRECIO_REAL, racha)
+    t.wa(nombre, feedback.estrellas, precio, precioReal, racha)
   );
   const waUrl = `https://wa.me/?text=${waText}`;
 
   return (
-    <div
-      className="min-h-screen w-full flex flex-col items-center justify-start px-4 pt-6 pb-10"
-      style={{ backgroundColor: VANILLA }}
-    >
-      <div className="w-full max-w-sm flex flex-col gap-5">
+    <>
+      {/* Popup de bienvenida — solo la primera visita */}
+      {showWelcome && <WelcomePopup onClose={handleCloseWelcome} />}
 
-        {/* ── Header ── */}
-        <div className="flex items-start justify-between">
-          <div>
-            <h1
-              className="leading-none tracking-tight"
-              style={{
-                color: CHOCO,
-                fontFamily: "'Anton', 'Impact', sans-serif",
-                fontSize: "3.6rem",
-                letterSpacing: "0.01em",
-              }}
-            >
-              BATUT!
-            </h1>
-            <p
-              className="text-sm mt-0.5 font-medium"
-              style={{ color: CHOCO, opacity: 0.55 }}
-            >
-              {t.subtitulo}
-            </p>
-          </div>
+      <div
+        className="min-h-screen w-full flex flex-col items-center justify-start px-4 pt-6 pb-10"
+        style={{ backgroundColor: VANILLA }}
+      >
+        <div className="w-full max-w-sm flex flex-col gap-5">
 
-          {/* Selector de idioma */}
-          <div
-            className="flex items-center gap-1 mt-1 rounded-full px-1 py-1 border"
-            style={{ borderColor: `${CHOCO}35` }}
-          >
-            {(["esp", "cat"] as Lang[]).map((l) => (
-              <button
-                key={l}
-                onClick={() => setLang(l)}
-                className="text-xs font-bold px-3 py-1.5 rounded-full transition-all duration-150 select-none"
+          {/* ── Header ── */}
+          <div className="flex items-start justify-between">
+            <div>
+              <h1
+                className="leading-none"
                 style={{
-                  backgroundColor: lang === l ? CHOCO : "transparent",
-                  color: lang === l ? VANILLA : CHOCO,
-                  opacity: lang === l ? 1 : 0.45,
-                }}
-              >
-                {l.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Tarjeta (transparente = fusionada con el body) ── */}
-        <div
-          className="rounded-3xl border overflow-hidden"
-          style={{
-            backgroundColor: "transparent",
-            borderColor: `${CHOCO}18`,
-            boxShadow: `0 1px 8px rgba(61,21,28,0.08)`,
-          }}
-        >
-          {/* Etiqueta + fecha */}
-          <div className="px-5 pt-5 pb-3 flex items-center justify-between">
-            <span
-              className="text-xs font-bold tracking-widest"
-              style={{ color: CHOCO, opacity: 0.45 }}
-            >
-              {t.retodiario}
-            </span>
-            <span
-              className="text-xs px-3 py-1 rounded-full font-medium border"
-              style={{ color: CHOCO, borderColor: `${CHOCO}20`, opacity: 0.6 }}
-            >
-              {new Date().toLocaleDateString("es-ES", {
-                day: "numeric",
-                month: "short",
-              })}
-            </span>
-          </div>
-
-          {/* Imagen */}
-          <div className="px-5">
-            <div
-              className="relative rounded-2xl aspect-square flex items-center justify-center overflow-hidden"
-              style={{ backgroundColor: `${CHOCO}06` }}
-            >
-              <img
-                src={URL_IMAGEN}
-                alt={NOMBRE}
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLImageElement).src =
-                    "https://placehold.co/400x400/FFFECD/3D151C?text=Producto";
-                }}
-              />
-              <span
-                className="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-full font-medium border"
-                style={{
-                  backgroundColor: `${VANILLA}dd`,
                   color: CHOCO,
-                  borderColor: `${CHOCO}15`,
-                  backdropFilter: "blur(6px)",
+                  fontFamily: "'Anton', 'Impact', sans-serif",
+                  fontSize: "3.6rem",
+                  letterSpacing: "0.01em",
                 }}
               >
-                {CATEGORIA}
-              </span>
-            </div>
-          </div>
-
-          {/* Nombre producto */}
-          <div className="px-5 pt-4 pb-2">
-            <p className="font-bold text-lg leading-snug" style={{ color: CHOCO }}>
-              {NOMBRE}
-            </p>
-            <p className="text-sm mt-0.5" style={{ color: CHOCO, opacity: 0.45 }}>
-              {DESCRIPCION}
-            </p>
-          </div>
-
-          {/* Precio grande */}
-          <div className="px-5 pb-3">
-            <div className="flex items-baseline justify-center py-3">
-              <span
-                className="text-6xl font-black tabular-nums"
-                style={{ color: CHOCO }}
+                BATUT!
+              </h1>
+              <p
+                className="text-sm mt-0.5 font-medium"
+                style={{ color: CHOCO, opacity: 0.55 }}
               >
-                {precio}
-              </span>
-              <span
-                className="text-2xl font-bold ml-1"
-                style={{ color: CHOCO, opacity: 0.5 }}
-              >
-                €
-              </span>
+                {t.subtitulo}
+              </p>
             </div>
-          </div>
 
-          {/* ── Sin apostar ── */}
-          {!apostado && (
-            <div className="px-5 pb-6 space-y-5">
-              <div className="space-y-3">
-                <div
-                  className="flex justify-between text-xs font-medium px-1"
-                  style={{ color: CHOCO, opacity: 0.45 }}
-                >
-                  <span>0€</span>
-                  <span>500€</span>
-                  <span>1.000€</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={1000}
-                  step={1}
-                  value={precio}
-                  onChange={handleSlider}
-                  className="w-full appearance-none cursor-pointer"
+            {/* Selector de idioma */}
+            <div
+              className="flex items-center gap-1 mt-1 rounded-full px-1 py-1 border"
+              style={{ borderColor: `${CHOCO}35` }}
+            >
+              {(["esp", "cat"] as Lang[]).map((l) => (
+                <button
+                  key={l}
+                  onClick={() => setLang(l)}
+                  className="text-xs font-bold px-3 py-1.5 rounded-full transition-all duration-150 select-none"
                   style={{
-                    height: "28px",
-                    borderRadius: "14px",
-                    background: `linear-gradient(to right, ${CHOCO} 0%, ${CHOCO} ${porcentaje}%, rgba(61,21,28,0.12) ${porcentaje}%, rgba(61,21,28,0.12) 100%)`,
-                    outline: "none",
-                    WebkitAppearance: "none",
+                    backgroundColor: lang === l ? CHOCO : "transparent",
+                    color: lang === l ? VANILLA : CHOCO,
+                    opacity: lang === l ? 1 : 0.45,
+                  }}
+                >
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* ── Tarjeta ── */}
+          <div
+            className="rounded-3xl border overflow-hidden"
+            style={{
+              backgroundColor: "transparent",
+              borderColor: `${CHOCO}18`,
+              boxShadow: `0 1px 8px rgba(61,21,28,0.08)`,
+            }}
+          >
+            {/* Etiqueta + fecha */}
+            <div className="px-5 pt-5 pb-3 flex items-center justify-between">
+              <span
+                className="text-xs font-bold tracking-widest"
+                style={{ color: CHOCO, opacity: 0.45 }}
+              >
+                {t.retodiario}
+              </span>
+              <span
+                className="text-xs px-3 py-1 rounded-full font-medium border"
+                style={{ color: CHOCO, borderColor: `${CHOCO}20`, opacity: 0.6 }}
+              >
+                {new Date().toLocaleDateString("es-ES", {
+                  day: "numeric",
+                  month: "short",
+                })}
+              </span>
+            </div>
+
+            {/* Imagen */}
+            <div className="px-5">
+              <div
+                className="relative rounded-2xl aspect-square flex items-center justify-center overflow-hidden"
+                style={{ backgroundColor: `${CHOCO}06` }}
+              >
+                <img
+                  src={urlImagen}
+                  alt={nombre}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src =
+                      "https://placehold.co/400x400/FFFECD/3D151C?text=Producto";
                   }}
                 />
-                <p
-                  className="text-xs text-center"
-                  style={{ color: CHOCO, opacity: 0.35 }}
-                >
-                  {t.instruccion}
-                </p>
-              </div>
-
-              <button
-                onClick={handleApostar}
-                className="w-full font-black text-lg py-5 rounded-3xl tracking-widest active:scale-95 transition-transform duration-100 select-none"
-                style={{ backgroundColor: CHOCO, color: VANILLA }}
-              >
-                {t.apostar}
-              </button>
-            </div>
-          )}
-
-          {/* ── Ya apostó ── */}
-          {apostado && (
-            <div className="px-5 pb-6 space-y-4">
-              {/* Badge anti-trampas — activo cuando yaParticipo = true */}
-              {yaParticipo && (
-                <div
-                  className="flex items-start gap-2 rounded-2xl px-4 py-3 border"
+                <span
+                  className="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-full font-medium border"
                   style={{
-                    borderColor: `${CHOCO}18`,
-                    backgroundColor: `${CHOCO}07`,
+                    backgroundColor: `${VANILLA}dd`,
+                    color: CHOCO,
+                    borderColor: `${CHOCO}15`,
+                    backdropFilter: "blur(6px)",
                   }}
                 >
-                  <span className="text-base">🔒</span>
-                  <p
-                    className="text-xs leading-snug"
-                    style={{ color: CHOCO, opacity: 0.7 }}
+                  {categoria}
+                </span>
+              </div>
+            </div>
+
+            {/* Nombre */}
+            <div className="px-5 pt-4 pb-2">
+              <p className="font-bold text-lg leading-snug" style={{ color: CHOCO }}>
+                {nombre}
+              </p>
+              <p className="text-sm mt-0.5" style={{ color: CHOCO, opacity: 0.45 }}>
+                {descripcion}
+              </p>
+            </div>
+
+            {/* Precio grande */}
+            <div className="px-5 pb-3">
+              <div className="flex items-baseline justify-center py-3">
+                <span
+                  className="text-6xl font-black tabular-nums"
+                  style={{ color: CHOCO }}
+                >
+                  {precio}
+                </span>
+                <span
+                  className="text-2xl font-bold ml-1"
+                  style={{ color: CHOCO, opacity: 0.5 }}
+                >
+                  €
+                </span>
+              </div>
+            </div>
+
+            {/* ── Sin apostar ── */}
+            {!apostado && (
+              <div className="px-5 pb-6 space-y-5">
+                <div className="space-y-3">
+                  <div
+                    className="flex justify-between text-xs font-medium px-1"
+                    style={{ color: CHOCO, opacity: 0.45 }}
                   >
-                    {t.yajugaste}{" "}
-                    <span className="font-bold">{t.vuelvemañana}</span>
+                    <span>0€</span>
+                    <span>500€</span>
+                    <span>1.000€</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1000}
+                    step={1}
+                    value={precio}
+                    onChange={handleSlider}
+                    className="w-full appearance-none cursor-pointer"
+                    style={{
+                      height: "28px",
+                      borderRadius: "14px",
+                      background: `linear-gradient(to right, ${CHOCO} 0%, ${CHOCO} ${porcentaje}%, rgba(61,21,28,0.12) ${porcentaje}%, rgba(61,21,28,0.12) 100%)`,
+                      outline: "none",
+                      WebkitAppearance: "none",
+                    }}
+                  />
+                  <p
+                    className="text-xs text-center"
+                    style={{ color: CHOCO, opacity: 0.35 }}
+                  >
+                    {t.instruccion}
                   </p>
                 </div>
-              )}
 
-              {/* Feedback */}
-              <div
-                className="rounded-2xl p-5 text-center space-y-2 border"
-                style={{
-                  backgroundColor: `${CHOCO}06`,
-                  borderColor: `${CHOCO}12`,
-                }}
-              >
-                <p className="text-3xl">{feedback.estrellas}</p>
-                <p className="font-black text-lg" style={{ color: CHOCO }}>
-                  {feedback.titulo}
-                </p>
+                <button
+                  onClick={handleApostar}
+                  className="w-full font-black text-lg py-5 rounded-3xl tracking-widest active:scale-95 transition-transform duration-100 select-none"
+                  style={{ backgroundColor: CHOCO, color: VANILLA }}
+                >
+                  {t.apostar}
+                </button>
               </div>
+            )}
 
-              {/* Racha */}
-              <div
-                className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 border"
-                style={{
-                  backgroundColor: `${CHOCO}06`,
-                  borderColor: `${CHOCO}12`,
-                }}
-              >
-                <span className="text-xl">🔥</span>
-                <p className="text-sm font-bold" style={{ color: CHOCO }}>
-                  {t.racha}: {racha}
-                </p>
-              </div>
+            {/* ── Ya apostó ── */}
+            {apostado && (
+              <div className="px-5 pb-6 space-y-4">
+                {/* Badge anti-trampas — activo cuando yaParticipo = true */}
+                {yaParticipo && (
+                  <div
+                    className="flex items-start gap-2 rounded-2xl px-4 py-3 border"
+                    style={{
+                      borderColor: `${CHOCO}18`,
+                      backgroundColor: `${CHOCO}07`,
+                    }}
+                  >
+                    <span className="text-base">🔒</span>
+                    <p
+                      className="text-xs leading-snug"
+                      style={{ color: CHOCO, opacity: 0.7 }}
+                    >
+                      {t.yajugaste}{" "}
+                      <span className="font-bold">{t.vuelvemañana}</span>
+                    </p>
+                  </div>
+                )}
 
-              {/* Comparativa */}
-              <div className="grid grid-cols-2 gap-3">
+                {/* Feedback */}
                 <div
-                  className="rounded-2xl p-4 text-center border"
+                  className="rounded-2xl p-5 text-center space-y-2 border"
+                  style={{
+                    backgroundColor: `${CHOCO}06`,
+                    borderColor: `${CHOCO}12`,
+                  }}
+                >
+                  <p className="text-3xl">{feedback.estrellas}</p>
+                  <p className="font-black text-lg" style={{ color: CHOCO }}>
+                    {feedback.titulo}
+                  </p>
+                </div>
+
+                {/* Racha */}
+                <div
+                  className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 border"
+                  style={{
+                    backgroundColor: `${CHOCO}06`,
+                    borderColor: `${CHOCO}12`,
+                  }}
+                >
+                  <span className="text-xl">🔥</span>
+                  <p className="text-sm font-bold" style={{ color: CHOCO }}>
+                    {t.racha}: {racha}
+                  </p>
+                </div>
+
+                {/* Comparativa */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div
+                    className="rounded-2xl p-4 text-center border"
+                    style={{
+                      backgroundColor: `${CHOCO}05`,
+                      borderColor: `${CHOCO}12`,
+                    }}
+                  >
+                    <p
+                      className="text-xs font-medium uppercase tracking-wide mb-1"
+                      style={{ color: CHOCO, opacity: 0.45 }}
+                    >
+                      {t.tuapuesta}
+                    </p>
+                    <p className="text-2xl font-black" style={{ color: CHOCO }}>
+                      {precio}€
+                    </p>
+                  </div>
+                  <div
+                    className="rounded-2xl p-4 text-center border"
+                    style={{
+                      backgroundColor: `${CHOCO}12`,
+                      borderColor: `${CHOCO}20`,
+                    }}
+                  >
+                    <p
+                      className="text-xs font-medium uppercase tracking-wide mb-1"
+                      style={{ color: CHOCO, opacity: 0.6 }}
+                    >
+                      {t.precioreal}
+                    </p>
+                    <p className="text-2xl font-black" style={{ color: CHOCO }}>
+                      {precioReal}€
+                    </p>
+                  </div>
+                </div>
+
+                {/* ¿Por qué cuesta esto? */}
+                <div
+                  className="rounded-2xl px-4 py-4 border space-y-1.5"
                   style={{
                     backgroundColor: `${CHOCO}05`,
                     borderColor: `${CHOCO}12`,
                   }}
                 >
                   <p
-                    className="text-xs font-medium uppercase tracking-wide mb-1"
-                    style={{ color: CHOCO, opacity: 0.45 }}
+                    className="text-xs font-black uppercase tracking-widest"
+                    style={{ color: CHOCO, opacity: 0.5 }}
                   >
-                    {t.tuapuesta}
+                    {t.porqueTitle}
                   </p>
-                  <p className="text-2xl font-black" style={{ color: CHOCO }}>
-                    {precio}€
-                  </p>
-                </div>
-                <div
-                  className="rounded-2xl p-4 text-center border"
-                  style={{
-                    backgroundColor: `${CHOCO}12`,
-                    borderColor: `${CHOCO}20`,
-                  }}
-                >
                   <p
-                    className="text-xs font-medium uppercase tracking-wide mb-1"
-                    style={{ color: CHOCO, opacity: 0.6 }}
+                    className="text-sm leading-relaxed"
+                    style={{ color: CHOCO, opacity: 0.75 }}
                   >
-                    {t.precioreal}
-                  </p>
-                  <p className="text-2xl font-black" style={{ color: CHOCO }}>
-                    {PRECIO_REAL}€
+                    {explicacion}
                   </p>
                 </div>
-              </div>
 
-              {/* ¿Por qué cuesta esto? */}
-              <div
-                className="rounded-2xl px-4 py-4 border space-y-1.5"
-                style={{
-                  backgroundColor: `${CHOCO}05`,
-                  borderColor: `${CHOCO}12`,
-                }}
-              >
-                <p
-                  className="text-xs font-black uppercase tracking-widest"
-                  style={{ color: CHOCO, opacity: 0.5 }}
+                {/* Botón WhatsApp */}
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-center gap-2 w-full font-black text-base py-5 rounded-3xl active:scale-95 transition-transform duration-100 select-none"
+                  style={{ backgroundColor: "#25D366", color: "#fff" }}
                 >
-                  {t.porqueTitle}
-                </p>
-                <p
-                  className="text-sm leading-relaxed"
-                  style={{ color: CHOCO, opacity: 0.75 }}
-                >
-                  {EXPLICACION_PRODUCTO}
-                </p>
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="w-5 h-5 fill-white shrink-0"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+                  </svg>
+                  {t.compartir}
+                </a>
               </div>
+            )}
+          </div>
 
-              {/* Botón WhatsApp */}
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 w-full font-black text-base py-5 rounded-3xl active:scale-95 transition-transform duration-100 select-none"
-                style={{ backgroundColor: "#25D366", color: "#fff" }}
+          {/* ── Footer ── */}
+          <footer className="text-center space-y-1 pb-2">
+            {!apostado && racha > 0 && (
+              <p
+                className="text-xs font-semibold mb-2"
+                style={{ color: CHOCO, opacity: 0.45 }}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="w-5 h-5 fill-white shrink-0"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
-                </svg>
-                {t.compartir}
-              </a>
-            </div>
-          )}
+                {t.racha}: {racha} 🔥
+              </p>
+            )}
+            <p className="text-xs" style={{ color: CHOCO, opacity: 0.4 }}>
+              Hecho con ❤️ por <span className="font-semibold">Joel E.</span>
+            </p>
+            <a
+              href="#"
+              className="text-xs underline underline-offset-2 hover:opacity-70 transition-opacity"
+              style={{ color: CHOCO, opacity: 0.4 }}
+            >
+              Sígueme en Instagram
+            </a>
+          </footer>
         </div>
 
-        {/* ── Footer ── */}
-        <footer className="text-center space-y-1 pb-2">
-          {!apostado && racha > 0 && (
-            <p
-              className="text-xs font-semibold mb-2"
-              style={{ color: CHOCO, opacity: 0.45 }}
-            >
-              {t.racha}: {racha} 🔥
-            </p>
-          )}
-          <p className="text-xs" style={{ color: CHOCO, opacity: 0.4 }}>
-            Hecho con ❤️ por <span className="font-semibold">Joel E.</span>
-          </p>
-          <a
-            href="#"
-            className="text-xs underline underline-offset-2 hover:opacity-70 transition-opacity"
-            style={{ color: CHOCO, opacity: 0.4 }}
-          >
-            Sígueme en Instagram
-          </a>
-        </footer>
+        <style>{`
+          input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: ${VANILLA};
+            border: 3px solid ${CHOCO};
+            box-shadow: 0 2px 10px rgba(61,21,28,0.25);
+            cursor: pointer;
+          }
+          input[type="range"]::-moz-range-thumb {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: ${VANILLA};
+            border: 3px solid ${CHOCO};
+            box-shadow: 0 2px 10px rgba(61,21,28,0.25);
+            cursor: pointer;
+          }
+        `}</style>
       </div>
-
-      <style>{`
-        input[type="range"]::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
-          background: ${VANILLA};
-          border: 3px solid ${CHOCO};
-          box-shadow: 0 2px 10px rgba(61,21,28,0.25);
-          cursor: pointer;
-        }
-        input[type="range"]::-moz-range-thumb {
-          width: 34px;
-          height: 34px;
-          border-radius: 50%;
-          background: ${VANILLA};
-          border: 3px solid ${CHOCO};
-          box-shadow: 0 2px 10px rgba(61,21,28,0.25);
-          cursor: pointer;
-        }
-      `}</style>
-    </div>
+    </>
   );
 }
