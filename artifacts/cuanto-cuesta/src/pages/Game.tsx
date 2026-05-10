@@ -3,21 +3,74 @@ import { useState, useEffect, useCallback } from "react";
 // ============================================================
 //  CONFIGURACIÓN — Cambia estos valores para el reto de hoy
 // ============================================================
-const NOMBRE = "AirPods Pro (2ª Gen)";
-const DESCRIPCION = "Apple — Cancelació activa de soroll";
-const CATEGORIA = "Tecnologia";
-const PRECIO_REAL = 249;
+const NOMBRE = "Ladrillo Supremo (Supreme Brick)";
+const DESCRIPCION = "Supreme — Edición limitada 2024";
+const CATEGORIA = "Coleccionismo";
+const PRECIO_REAL = 150;
 const URL_IMAGEN =
-  "https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/MQTQ3?wid=532&hei=532&fmt=png-alpha&.v=1660803972361";
+  "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1000";
 const URL_WEB = "https://batut.replit.app";
 // ============================================================
 
-const HOY = new Date().toISOString().slice(0, 10);
-const LS_KEY = `batut-${HOY}`;
-
-// Paleta de marca
+// ── Paleta de marca ──────────────────────────────────────────
 const CHOCO = "#3D151C";
 const VANILLA = "#FFFECD";
+
+// ── Claves localStorage ──────────────────────────────────────
+const HOY = new Date().toISOString().slice(0, 10); // "YYYY-MM-DD"
+const LS_GAME_KEY = `batut-${HOY}`;
+const LS_STREAK_KEY = "batut-streak";
+
+// ── Racha ────────────────────────────────────────────────────
+interface StreakData {
+  lastPlayed: string; // YYYY-MM-DD
+  count: number;
+}
+
+function getStreak(): StreakData {
+  try {
+    const raw = localStorage.getItem(LS_STREAK_KEY);
+    return raw ? JSON.parse(raw) : { lastPlayed: "", count: 0 };
+  } catch {
+    return { lastPlayed: "", count: 0 };
+  }
+}
+
+function computeStreak(current: StreakData): number {
+  if (!current.lastPlayed) return 1;
+  const last = new Date(current.lastPlayed);
+  const today = new Date(HOY);
+  const diffDays = Math.round(
+    (today.getTime() - last.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  if (diffDays === 0) return current.count; // ya jugó hoy
+  if (diffDays <= 2) return current.count + 1; // consecutivo (margen 48h)
+  return 1; // racha rota
+}
+
+function saveStreak(newCount: number) {
+  try {
+    localStorage.setItem(
+      LS_STREAK_KEY,
+      JSON.stringify({ lastPlayed: HOY, count: newCount })
+    );
+  } catch {}
+}
+
+// ── Partida guardada ─────────────────────────────────────────
+function getGuardado(): { precio: number; lang: Lang } | null {
+  try {
+    const raw = localStorage.getItem(LS_GAME_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function guardar(precio: number, lang: Lang) {
+  try {
+    localStorage.setItem(LS_GAME_KEY, JSON.stringify({ precio, lang }));
+  } catch {}
+}
 
 // ── Traducciones ─────────────────────────────────────────────
 const T = {
@@ -31,12 +84,19 @@ const T = {
     compartir: "Compartir en WhatsApp",
     yajugaste: "Ya has participado hoy.",
     vuelvemañana: "¡Vuelve mañana para el siguiente reto!",
+    racha: "Racha",
     nivel0: "¡Brutal! Lo has clavado.",
     nivel1: "¡Casi! Por muy poco.",
     nivel2: "Te has quedado lejos...",
     nivel3: "¡Ni de cerca!",
-    wa: (nombre: string, estrellas: string, precio: number, real: number) =>
-      `🏷️ BATUT — adivina el precio\n\nProducto: ${nombre}\nMi apuesta: ${precio}€\nPrecio real: ${real}€\n\n${estrellas}\n\n¡Juega tú también! ${URL_WEB}`,
+    wa: (
+      nombre: string,
+      estrellas: string,
+      precio: number,
+      real: number,
+      racha: number
+    ) =>
+      `🏷️ BATUT! — adivina el precio\n\nProducto: ${nombre}\nMi apuesta: ${precio}€\nPrecio real: ${real}€\n\n${estrellas}\n\n¡Llevo una racha de ${racha} días en BATUT! 🔥\n\n¡Juega tú también! ${URL_WEB}`,
   },
   cat: {
     retodiario: "REPTE DIARI",
@@ -48,17 +108,24 @@ const T = {
     compartir: "Compartir a WhatsApp",
     yajugaste: "Ja has participat avui.",
     vuelvemañana: "Torna demà per al següent repte!",
+    racha: "Ratxa",
     nivel0: "¡Brutal! L'has clavat.",
     nivel1: "Quasi! Per molt poc.",
     nivel2: "T'has quedat lluny...",
     nivel3: "Ni de prop!",
-    wa: (nombre: string, estrellas: string, precio: number, real: number) =>
-      `🏷️ BATUT — endevina el preu\n\nProducte: ${nombre}\nLa meva aposta: ${precio}€\nPreu real: ${real}€\n\n${estrellas}\n\nJuga tu també! ${URL_WEB}`,
+    wa: (
+      nombre: string,
+      estrellas: string,
+      precio: number,
+      real: number,
+      racha: number
+    ) =>
+      `🏷️ BATUT! — endevina el preu\n\nProducte: ${nombre}\nLa meva aposta: ${precio}€\nPreu real: ${real}€\n\n${estrellas}\n\nPorto una ratxa de ${racha} dies a BATUT! 🔥\n\nJuga tu també! ${URL_WEB}`,
   },
 };
 type Lang = "esp" | "cat";
 
-// ── Lógica de feedback (margen 10%) ──────────────────────────
+// ── Feedback (margen de victoria: 10%) ───────────────────────
 function getFeedback(
   apuesta: number,
   real: number,
@@ -71,38 +138,36 @@ function getFeedback(
   return { titulo: t.nivel3, estrellas: "💀" };
 }
 
-// ── localStorage ─────────────────────────────────────────────
-function getGuardado(): { precio: number; lang: Lang } | null {
-  try {
-    const raw = localStorage.getItem(LS_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-function guardar(precio: number, lang: Lang) {
-  try {
-    localStorage.setItem(LS_KEY, JSON.stringify({ precio, lang }));
-  } catch {}
-}
-
 // ─────────────────────────────────────────────────────────────
 export default function Game() {
   const guardado = getGuardado();
-  const yaParticipo = guardado !== null;
+
+  // ── CONTROL ANTI-TRAMPAS ─────────────────────────────────
+  // Para probar el diseño final, el bloqueo está DESACTIVADO.
+  // Para reactivarlo, cambia la línea de abajo a:
+  //   const yaParticipo = guardado !== null;
+  const yaParticipo = false; // ← TEMPORAL: desactivado para pruebas
+  // ─────────────────────────────────────────────────────────
+
+  const streakData = getStreak();
+  const streakCount = computeStreak(streakData);
 
   const [lang, setLang] = useState<Lang>(guardado?.lang ?? "esp");
-  const [precio, setPrecio] = useState(yaParticipo ? guardado!.precio : 500);
+  const [precio, setPrecio] = useState(guardado?.precio ?? 500);
   const [apostado, setApostado] = useState(yaParticipo);
+  const [racha, setRacha] = useState(streakCount);
 
   const t = T[lang];
   const feedback = getFeedback(precio, PRECIO_REAL, t);
   const porcentaje = (precio / 1000) * 100;
 
+  // Limpia entradas de días anteriores
   useEffect(() => {
     try {
       Object.keys(localStorage).forEach((k) => {
-        if (k.startsWith("batut-") && k !== LS_KEY) localStorage.removeItem(k);
+        if (k.startsWith("batut-2") && k !== LS_GAME_KEY) {
+          localStorage.removeItem(k);
+        }
       });
     } catch {}
   }, []);
@@ -113,12 +178,15 @@ export default function Game() {
   );
 
   const handleApostar = () => {
+    const newRacha = computeStreak(getStreak());
+    saveStreak(newRacha);
+    setRacha(newRacha);
     guardar(precio, lang);
     setApostado(true);
   };
 
   const waText = encodeURIComponent(
-    t.wa(NOMBRE, feedback.estrellas, precio, PRECIO_REAL)
+    t.wa(NOMBRE, feedback.estrellas, precio, PRECIO_REAL, racha)
   );
   const waUrl = `https://wa.me/?text=${waText}`;
 
@@ -136,7 +204,7 @@ export default function Game() {
               className="text-5xl leading-none tracking-tight"
               style={{ color: CHOCO, fontWeight: 900, fontFamily: "'Inter', sans-serif" }}
             >
-              BATUT
+              BATUT!
             </h1>
             <p className="text-sm mt-1 font-medium" style={{ color: CHOCO, opacity: 0.55 }}>
               {t.subtitulo}
@@ -165,10 +233,14 @@ export default function Game() {
           </div>
         </div>
 
-        {/* ── Tarjeta ── */}
+        {/* ── Tarjeta (fondo transparente = mismo que body) ── */}
         <div
           className="rounded-3xl border overflow-hidden"
-          style={{ backgroundColor: "#fffef5", borderColor: `${CHOCO}18` }}
+          style={{
+            backgroundColor: "transparent",
+            borderColor: `${CHOCO}18`,
+            boxShadow: `0 1px 6px rgba(61,21,28,0.08)`,
+          }}
         >
           {/* Etiqueta + fecha */}
           <div className="px-5 pt-5 pb-3 flex items-center justify-between">
@@ -182,7 +254,10 @@ export default function Game() {
               className="text-xs px-3 py-1 rounded-full font-medium border"
               style={{ color: CHOCO, borderColor: `${CHOCO}20`, opacity: 0.6 }}
             >
-              {new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short" })}
+              {new Date().toLocaleDateString("es-ES", {
+                day: "numeric",
+                month: "short",
+              })}
             </span>
           </div>
 
@@ -195,7 +270,7 @@ export default function Game() {
               <img
                 src={URL_IMAGEN}
                 alt={NOMBRE}
-                className="w-4/5 h-4/5 object-contain"
+                className="w-full h-full object-cover"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src =
                     "https://placehold.co/400x400/FFFECD/3D151C?text=Producto";
@@ -204,7 +279,7 @@ export default function Game() {
               <span
                 className="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-full font-medium border"
                 style={{
-                  backgroundColor: `${VANILLA}cc`,
+                  backgroundColor: `${VANILLA}dd`,
                   color: CHOCO,
                   borderColor: `${CHOCO}15`,
                   backdropFilter: "blur(6px)",
@@ -228,10 +303,16 @@ export default function Game() {
           {/* Precio grande */}
           <div className="px-5 pb-3">
             <div className="flex items-baseline justify-center py-3">
-              <span className="text-6xl font-black tabular-nums" style={{ color: CHOCO }}>
+              <span
+                className="text-6xl font-black tabular-nums"
+                style={{ color: CHOCO }}
+              >
                 {precio}
               </span>
-              <span className="text-2xl font-bold ml-1" style={{ color: CHOCO, opacity: 0.5 }}>
+              <span
+                className="text-2xl font-bold ml-1"
+                style={{ color: CHOCO, opacity: 0.5 }}
+              >
                 €
               </span>
             </div>
@@ -286,18 +367,22 @@ export default function Game() {
           {/* ── Ya apostó ── */}
           {apostado && (
             <div className="px-5 pb-6 space-y-4">
-              {/* Badge anti-trampas */}
+              {/* Badge anti-trampas — se muestra cuando yaParticipo está activo */}
               {yaParticipo && (
                 <div
                   className="flex items-start gap-2 rounded-2xl px-4 py-3 border"
-                  style={{ borderColor: `${CHOCO}18`, backgroundColor: `${CHOCO}07` }}
+                  style={{
+                    borderColor: `${CHOCO}18`,
+                    backgroundColor: `${CHOCO}07`,
+                  }}
                 >
                   <span className="text-base">🔒</span>
-                  <p className="text-xs leading-snug" style={{ color: CHOCO, opacity: 0.7 }}>
+                  <p
+                    className="text-xs leading-snug"
+                    style={{ color: CHOCO, opacity: 0.7 }}
+                  >
                     {t.yajugaste}{" "}
-                    <span className="font-bold" style={{ opacity: 1 }}>
-                      {t.vuelvemañana}
-                    </span>
+                    <span className="font-bold">{t.vuelvemañana}</span>
                   </p>
                 </div>
               )}
@@ -305,7 +390,10 @@ export default function Game() {
               {/* Feedback */}
               <div
                 className="rounded-2xl p-5 text-center space-y-2 border"
-                style={{ backgroundColor: `${CHOCO}06`, borderColor: `${CHOCO}12` }}
+                style={{
+                  backgroundColor: `${CHOCO}06`,
+                  borderColor: `${CHOCO}12`,
+                }}
               >
                 <p className="text-3xl">{feedback.estrellas}</p>
                 <p className="font-black text-lg" style={{ color: CHOCO }}>
@@ -313,11 +401,28 @@ export default function Game() {
                 </p>
               </div>
 
+              {/* Racha */}
+              <div
+                className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 border"
+                style={{
+                  backgroundColor: `${CHOCO}06`,
+                  borderColor: `${CHOCO}12`,
+                }}
+              >
+                <span className="text-xl">🔥</span>
+                <p className="text-sm font-bold" style={{ color: CHOCO }}>
+                  {t.racha}: {racha}
+                </p>
+              </div>
+
               {/* Comparativa */}
               <div className="grid grid-cols-2 gap-3">
                 <div
                   className="rounded-2xl p-4 text-center border"
-                  style={{ backgroundColor: `${CHOCO}05`, borderColor: `${CHOCO}12` }}
+                  style={{
+                    backgroundColor: `${CHOCO}05`,
+                    borderColor: `${CHOCO}12`,
+                  }}
                 >
                   <p
                     className="text-xs font-medium uppercase tracking-wide mb-1"
@@ -331,7 +436,10 @@ export default function Game() {
                 </div>
                 <div
                   className="rounded-2xl p-4 text-center border"
-                  style={{ backgroundColor: `${CHOCO}12`, borderColor: `${CHOCO}20` }}
+                  style={{
+                    backgroundColor: `${CHOCO}12`,
+                    borderColor: `${CHOCO}20`,
+                  }}
                 >
                   <p
                     className="text-xs font-medium uppercase tracking-wide mb-1"
@@ -368,9 +476,15 @@ export default function Game() {
 
         {/* ── Footer ── */}
         <footer className="text-center space-y-1 pb-2">
+          {/* Racha visible desde el inicio */}
+          {!apostado && racha > 0 && (
+            <p className="text-xs font-semibold mb-2" style={{ color: CHOCO, opacity: 0.5 }}>
+              {t.racha}: {racha} 🔥
+            </p>
+          )}
           <p className="text-xs" style={{ color: CHOCO, opacity: 0.4 }}>
             Hecho con ❤️ por{" "}
-            <span className="font-semibold" style={{ opacity: 1 }}>Joel E.</span>
+            <span className="font-semibold">Joel E.</span>
           </p>
           <a
             href="#"
