@@ -10,7 +10,8 @@ export interface Reto {
   categoria: string;
   precioReal: number;
   urlImagen: string;
-  explicacion: string;
+  explicacionEsp: string;
+  explicacionCat: string;
 }
 
 // ── Reto activo ──────────────────────────────────────────────
@@ -22,12 +23,13 @@ export const RETO_HOY: Reto = {
   precioReal: 150,
   urlImagen:
     "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Supreme_Brick.jpg/800px-Supreme_Brick.jpg",
-  explicacion:
+  explicacionEsp:
     "Lanzado por la marca Supreme en 2016, este ladrillo de arcilla se convirtió en un icono del hype, llegando a revenderse por cientos de euros a pesar de ser un objeto de construcción común.",
+  explicacionCat:
+    "Llançat per la marca Supreme el 2016, aquest maó d'argila es va convertir en una icona del hype, arribant a revendres per centenars d'euros malgrat ser un objecte de construcció comú.",
 };
 
-// ── Archivo de retos anteriores (referencia) ─────────────────
-// Puedes guardar aquí los retos pasados como historial.
+// ── Historial de retos anteriores ───────────────────────────
 export const RETOS_PASADOS: Reto[] = [
   {
     nombre: "AirPods Pro (2ª Gen)",
@@ -36,7 +38,9 @@ export const RETOS_PASADOS: Reto[] = [
     precioReal: 249,
     urlImagen:
       "https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/MQTQ3?wid=532&hei=532&fmt=png-alpha&.v=1660803972361",
-    explicacion:
+    explicacionEsp:
       "Los AirPods Pro de 2ª generación incorporan el chip H2 de Apple con cancelación activa de ruido mejorada y audio espacial personalizado.",
+    explicacionCat:
+      "Els AirPods Pro de 2a generació incorporen el xip H2 d'Apple amb cancel·lació activa de soroll millorada i àudio espacial personalitzat.",
   },
 ];

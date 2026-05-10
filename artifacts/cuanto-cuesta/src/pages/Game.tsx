@@ -94,6 +94,10 @@ const T = {
     racha: "Racha",
     porqueTitle: "¿Por qué cuesta esto?",
     jugar: "¡A JUGAR!",
+    cerrar: "Cerrar",
+    infoTexto:
+      "Este proyecto es un juego creado sin ánimo de lucro. No pretende ser una copia de ninguna marca, está hecho con amor para jugar y disfrutar.",
+    infoDedicatoria: "Dedicado a mi madre, que me apoya en todo. ❤️",
     nivel0: "¡Increíble! Lo has clavado.",
     nivel1: "¡Casi! Muy cerca.",
     nivel2: "Uf, un poco lejos...",
@@ -120,6 +124,10 @@ const T = {
     racha: "Ratxa",
     porqueTitle: "Per què costa això?",
     jugar: "A JUGAR!",
+    cerrar: "Tancar",
+    infoTexto:
+      "Aquest projecte és un joc creat sense ànim de lucre. No pretén ser una còpia de cap marca, està fet amb amor per jugar i gaudir.",
+    infoDedicatoria: "Dedicat a la meva mare, que em recolza en tot. ❤️",
     nivel0: "¡Increïble! L'has clavat.",
     nivel1: "Quasi! Molt a prop.",
     nivel2: "Uf, una mica lluny...",
@@ -160,7 +168,6 @@ function WelcomePopup({ onClose }: { onClose: () => void }) {
         className="w-full max-w-xs rounded-3xl p-8 flex flex-col items-center gap-5 border"
         style={{ backgroundColor: VANILLA, borderColor: `${CHOCO}20` }}
       >
-        {/* Logo */}
         <h2
           className="leading-none"
           style={{
@@ -173,37 +180,20 @@ function WelcomePopup({ onClose }: { onClose: () => void }) {
           BATUT!
         </h2>
 
-        {/* Texto bilingüe */}
         <div className="text-center space-y-3">
-          <p
-            className="text-base font-bold leading-snug"
-            style={{ color: CHOCO }}
-          >
+          <p className="text-base font-bold leading-snug" style={{ color: CHOCO }}>
             ¿Adivinarás el precio real?
             <br />
-            <span className="font-normal opacity-70 text-sm">
-              Un intento al día.
-            </span>
+            <span className="font-normal opacity-70 text-sm">Un intento al día.</span>
           </p>
-
-          <div
-            className="w-full border-t"
-            style={{ borderColor: `${CHOCO}15` }}
-          />
-
-          <p
-            className="text-base font-bold leading-snug"
-            style={{ color: CHOCO }}
-          >
+          <div className="w-full border-t" style={{ borderColor: `${CHOCO}15` }} />
+          <p className="text-base font-bold leading-snug" style={{ color: CHOCO }}>
             Endevinaràs el preu real?
             <br />
-            <span className="font-normal opacity-70 text-sm">
-              Un intent al dia.
-            </span>
+            <span className="font-normal opacity-70 text-sm">Un intent al dia.</span>
           </p>
         </div>
 
-        {/* Botón */}
         <button
           onClick={onClose}
           className="w-full font-black text-lg py-4 rounded-2xl tracking-widest active:scale-95 transition-transform duration-100 select-none"
@@ -215,6 +205,71 @@ function WelcomePopup({ onClose }: { onClose: () => void }) {
           }}
         >
           ¡A JUGAR!
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Modal de información ──────────────────────────────────────
+function InfoModal({
+  t,
+  onClose,
+}: {
+  t: (typeof T)["esp"];
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center px-6"
+      style={{ backgroundColor: "rgba(61,21,28,0.55)", backdropFilter: "blur(4px)" }}
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-xs rounded-3xl p-7 flex flex-col gap-5 border"
+        style={{ backgroundColor: VANILLA, borderColor: `${CHOCO}20` }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Icono y título */}
+        <div className="flex items-center gap-3">
+          <div
+            className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border-2"
+            style={{ borderColor: CHOCO }}
+          >
+            <span className="font-black text-base" style={{ color: CHOCO }}>i</span>
+          </div>
+          <h3
+            className="font-black text-lg leading-tight"
+            style={{ color: CHOCO, fontFamily: "'Anton', 'Impact', sans-serif", letterSpacing: "0.02em" }}
+          >
+            BATUT!
+          </h3>
+        </div>
+
+        {/* Texto principal */}
+        <p className="text-sm leading-relaxed" style={{ color: CHOCO, opacity: 0.8 }}>
+          {t.infoTexto}
+        </p>
+
+        {/* Dedicatoria */}
+        <p
+          className="text-sm font-semibold text-center pt-1 border-t"
+          style={{ color: CHOCO, opacity: 0.7, borderColor: `${CHOCO}15` }}
+        >
+          {t.infoDedicatoria}
+        </p>
+
+        {/* Botón cerrar */}
+        <button
+          onClick={onClose}
+          className="w-full font-bold text-sm py-3 rounded-2xl tracking-wide active:scale-95 transition-transform duration-100 select-none border"
+          style={{
+            backgroundColor: "transparent",
+            color: CHOCO,
+            borderColor: `${CHOCO}30`,
+          }}
+        >
+          {t.cerrar}
         </button>
       </div>
     </div>
@@ -236,13 +291,24 @@ export default function Game() {
   const [apostado, setApostado] = useState(yaParticipo);
   const [racha, setRacha] = useState(computeStreak(getStreak()));
   const [showWelcome, setShowWelcome] = useState(!hasSeenWelcome());
+  const [showInfo, setShowInfo] = useState(false);
 
   const t = T[lang];
-  const { nombre, descripcion, categoria, precioReal, urlImagen, explicacion } = RETO_HOY;
+
+  const {
+    nombre,
+    descripcion,
+    categoria,
+    precioReal,
+    urlImagen,
+    explicacionEsp,
+    explicacionCat,
+  } = RETO_HOY;
+
+  const explicacion = lang === "cat" ? explicacionCat : explicacionEsp;
   const feedback = getFeedback(precio, precioReal, t);
   const porcentaje = (precio / 1000) * 100;
 
-  // Limpia entradas de días anteriores
   useEffect(() => {
     try {
       Object.keys(localStorage).forEach((k) => {
@@ -278,8 +344,8 @@ export default function Game() {
 
   return (
     <>
-      {/* Popup de bienvenida — solo la primera visita */}
       {showWelcome && <WelcomePopup onClose={handleCloseWelcome} />}
+      {showInfo && <InfoModal t={t} onClose={() => setShowInfo(false)} />}
 
       <div
         className="min-h-screen w-full flex flex-col items-center justify-start px-4 pt-6 pb-10"
@@ -309,25 +375,39 @@ export default function Game() {
               </p>
             </div>
 
-            {/* Selector de idioma */}
-            <div
-              className="flex items-center gap-1 mt-1 rounded-full px-1 py-1 border"
-              style={{ borderColor: `${CHOCO}35` }}
-            >
-              {(["esp", "cat"] as Lang[]).map((l) => (
-                <button
-                  key={l}
-                  onClick={() => setLang(l)}
-                  className="text-xs font-bold px-3 py-1.5 rounded-full transition-all duration-150 select-none"
-                  style={{
-                    backgroundColor: lang === l ? CHOCO : "transparent",
-                    color: lang === l ? VANILLA : CHOCO,
-                    opacity: lang === l ? 1 : 0.45,
-                  }}
-                >
-                  {l.toUpperCase()}
-                </button>
-              ))}
+            <div className="flex items-center gap-2 mt-1">
+              {/* Botón info */}
+              <button
+                onClick={() => setShowInfo(true)}
+                className="w-8 h-8 rounded-full flex items-center justify-center border-2 active:scale-90 transition-transform duration-100 select-none shrink-0"
+                style={{ borderColor: `${CHOCO}35`, color: CHOCO }}
+                aria-label="Información"
+              >
+                <span className="font-black text-sm leading-none" style={{ color: CHOCO, opacity: 0.5 }}>
+                  i
+                </span>
+              </button>
+
+              {/* Selector de idioma */}
+              <div
+                className="flex items-center gap-1 rounded-full px-1 py-1 border"
+                style={{ borderColor: `${CHOCO}35` }}
+              >
+                {(["esp", "cat"] as Lang[]).map((l) => (
+                  <button
+                    key={l}
+                    onClick={() => setLang(l)}
+                    className="text-xs font-bold px-3 py-1.5 rounded-full transition-all duration-150 select-none"
+                    style={{
+                      backgroundColor: lang === l ? CHOCO : "transparent",
+                      color: lang === l ? VANILLA : CHOCO,
+                      opacity: lang === l ? 1 : 0.45,
+                    }}
+                  >
+                    {l.toUpperCase()}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -401,16 +481,10 @@ export default function Game() {
             {/* Precio grande */}
             <div className="px-5 pb-3">
               <div className="flex items-baseline justify-center py-3">
-                <span
-                  className="text-6xl font-black tabular-nums"
-                  style={{ color: CHOCO }}
-                >
+                <span className="text-6xl font-black tabular-nums" style={{ color: CHOCO }}>
                   {precio}
                 </span>
-                <span
-                  className="text-2xl font-bold ml-1"
-                  style={{ color: CHOCO, opacity: 0.5 }}
-                >
+                <span className="text-2xl font-bold ml-1" style={{ color: CHOCO, opacity: 0.5 }}>
                   €
                 </span>
               </div>
@@ -444,10 +518,7 @@ export default function Game() {
                       WebkitAppearance: "none",
                     }}
                   />
-                  <p
-                    className="text-xs text-center"
-                    style={{ color: CHOCO, opacity: 0.35 }}
-                  >
+                  <p className="text-xs text-center" style={{ color: CHOCO, opacity: 0.35 }}>
                     {t.instruccion}
                   </p>
                 </div>
@@ -469,16 +540,10 @@ export default function Game() {
                 {yaParticipo && (
                   <div
                     className="flex items-start gap-2 rounded-2xl px-4 py-3 border"
-                    style={{
-                      borderColor: `${CHOCO}18`,
-                      backgroundColor: `${CHOCO}07`,
-                    }}
+                    style={{ borderColor: `${CHOCO}18`, backgroundColor: `${CHOCO}07` }}
                   >
                     <span className="text-base">🔒</span>
-                    <p
-                      className="text-xs leading-snug"
-                      style={{ color: CHOCO, opacity: 0.7 }}
-                    >
+                    <p className="text-xs leading-snug" style={{ color: CHOCO, opacity: 0.7 }}>
                       {t.yajugaste}{" "}
                       <span className="font-bold">{t.vuelvemañana}</span>
                     </p>
@@ -488,10 +553,7 @@ export default function Game() {
                 {/* Feedback */}
                 <div
                   className="rounded-2xl p-5 text-center space-y-2 border"
-                  style={{
-                    backgroundColor: `${CHOCO}06`,
-                    borderColor: `${CHOCO}12`,
-                  }}
+                  style={{ backgroundColor: `${CHOCO}06`, borderColor: `${CHOCO}12` }}
                 >
                   <p className="text-3xl">{feedback.estrellas}</p>
                   <p className="font-black text-lg" style={{ color: CHOCO }}>
@@ -502,10 +564,7 @@ export default function Game() {
                 {/* Racha */}
                 <div
                   className="flex items-center justify-center gap-2 rounded-2xl px-4 py-3 border"
-                  style={{
-                    backgroundColor: `${CHOCO}06`,
-                    borderColor: `${CHOCO}12`,
-                  }}
+                  style={{ backgroundColor: `${CHOCO}06`, borderColor: `${CHOCO}12` }}
                 >
                   <span className="text-xl">🔥</span>
                   <p className="text-sm font-bold" style={{ color: CHOCO }}>
@@ -517,10 +576,7 @@ export default function Game() {
                 <div className="grid grid-cols-2 gap-3">
                   <div
                     className="rounded-2xl p-4 text-center border"
-                    style={{
-                      backgroundColor: `${CHOCO}05`,
-                      borderColor: `${CHOCO}12`,
-                    }}
+                    style={{ backgroundColor: `${CHOCO}05`, borderColor: `${CHOCO}12` }}
                   >
                     <p
                       className="text-xs font-medium uppercase tracking-wide mb-1"
@@ -534,10 +590,7 @@ export default function Game() {
                   </div>
                   <div
                     className="rounded-2xl p-4 text-center border"
-                    style={{
-                      backgroundColor: `${CHOCO}12`,
-                      borderColor: `${CHOCO}20`,
-                    }}
+                    style={{ backgroundColor: `${CHOCO}12`, borderColor: `${CHOCO}20` }}
                   >
                     <p
                       className="text-xs font-medium uppercase tracking-wide mb-1"
@@ -554,10 +607,7 @@ export default function Game() {
                 {/* ¿Por qué cuesta esto? */}
                 <div
                   className="rounded-2xl px-4 py-4 border space-y-1.5"
-                  style={{
-                    backgroundColor: `${CHOCO}05`,
-                    borderColor: `${CHOCO}12`,
-                  }}
+                  style={{ backgroundColor: `${CHOCO}05`, borderColor: `${CHOCO}12` }}
                 >
                   <p
                     className="text-xs font-black uppercase tracking-widest"
@@ -565,10 +615,7 @@ export default function Game() {
                   >
                     {t.porqueTitle}
                   </p>
-                  <p
-                    className="text-sm leading-relaxed"
-                    style={{ color: CHOCO, opacity: 0.75 }}
-                  >
+                  <p className="text-sm leading-relaxed" style={{ color: CHOCO, opacity: 0.75 }}>
                     {explicacion}
                   </p>
                 </div>
@@ -597,10 +644,7 @@ export default function Game() {
           {/* ── Footer ── */}
           <footer className="text-center space-y-1 pb-2">
             {!apostado && racha > 0 && (
-              <p
-                className="text-xs font-semibold mb-2"
-                style={{ color: CHOCO, opacity: 0.45 }}
-              >
+              <p className="text-xs font-semibold mb-2" style={{ color: CHOCO, opacity: 0.45 }}>
                 {t.racha}: {racha} 🔥
               </p>
             )}
