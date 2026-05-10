@@ -79,72 +79,66 @@ function markWelcomeSeen() {
   } catch {}
 }
 
-// ── Traducciones ─────────────────────────────────────────────
+// ── Traducciones (100% de la UI) ─────────────────────────────
 const T = {
   esp: {
     retodiario: "RETO DIARIO",
     subtitulo: "adivina el precio",
+    margenAviso: "Tienes un 15% de margen de error",
     instruccion: "Mueve el slider y pulsa Apostar",
     tuapuesta: "Tu apuesta",
     precioreal: "Precio real",
     apostar: "APOSTAR",
     compartir: "Compartir en WhatsApp",
     yajugaste: "Ya has participado hoy.",
-    vuelvemañana: "¡Vuelve mañana para el siguiente reto!",
+    vuelvemañana: "Vuelve mañana para el siguiente reto.",
     racha: "Racha",
-    porqueTitle: "¿Por qué cuesta esto?",
-    jugar: "¡A JUGAR!",
+    porqueTitle: "Por que cuesta esto?",
+    jugar: "A JUGAR!",
     cerrar: "Cerrar",
+    footer: "Hecho con por Joel E.",
+    footerIG: "Sigueme en Instagram",
     infoTexto:
-      "Este proyecto es un juego creado sin ánimo de lucro. No pretende ser una copia de ninguna marca, está hecho con amor para jugar y disfrutar.",
-    infoDedicatoria: "Dedicado a mi madre, que me apoya en todo. ❤️",
-    nivel0: "¡Increíble! Lo has clavado.",
-    nivel1: "¡Casi! Muy cerca.",
+      "Este proyecto es un juego creado sin animo de lucro. No pretende ser una copia de ninguna marca, esta hecho con amor para jugar y disfrutar.",
+    infoDedicatoria: "Dedicado a mi madre, que me apoya en todo.",
+    nivel0: "Increible! Lo has clavado.",
+    nivel1: "Casi! Muy cerca.",
     nivel2: "Uf, un poco lejos...",
-    nivel3: "¡Ni de broma!",
-    wa: (
-      _nombre: string,
-      estrellas: string,
-      _precio: number,
-      _real: number,
-      racha: number
-    ) => {
-      const numStars = [...estrellas].filter((c) => c === "⭐").length;
-      const starLabel = numStars > 0 ? `${numStars} estrellas ⭐` : "0 estrellas 💀";
-      return `He sacado ${starLabel} en BATUT! 🔥 Llevo una racha de ${racha} dias! Adivina tu el precio de hoy aqui: ${URL_WEB}`;
+    nivel3: "Ni de broma!",
+    wa: (estrellas: string, racha: number) => {
+      const n = [...estrellas].filter((c) => c === "⭐").length;
+      const s = n > 0 ? `${n} estrellas` : "0 estrellas";
+      return `He sacado ${s} en BATUT! Llevo una racha de ${racha} dias! Adivina tu el precio de hoy aqui: ${URL_WEB}`;
     },
   },
   cat: {
     retodiario: "REPTE DIARI",
     subtitulo: "endevina el preu",
+    margenAviso: "Tens un 15% de marge d'error",
     instruccion: "Mou el slider i prem Apostar",
     tuapuesta: "La teva aposta",
     precioreal: "Preu real",
     apostar: "APOSTAR",
     compartir: "Compartir a WhatsApp",
     yajugaste: "Ja has participat avui.",
-    vuelvemañana: "Torna demà per al següent repte!",
+    vuelvemañana: "Torna dema per al seguent repte.",
     racha: "Ratxa",
-    porqueTitle: "Per què costa això?",
+    porqueTitle: "Per que costa aixo?",
     jugar: "A JUGAR!",
     cerrar: "Tancar",
+    footer: "Fet amb per Joel E.",
+    footerIG: "Segueix-me a Instagram",
     infoTexto:
-      "Aquest projecte és un joc creat sense ànim de lucre. No pretén ser una còpia de cap marca, està fet amb amor per jugar i gaudir.",
-    infoDedicatoria: "Dedicat a la meva mare, que em recolza en tot. ❤️",
-    nivel0: "¡Increïble! L'has clavat.",
+      "Aquest projecte es un joc creat sense anim de lucre. No preten ser una copia de cap marca, esta fet amb amor per jugar i gaudir.",
+    infoDedicatoria: "Dedicat a la meva mare, que em recolza en tot.",
+    nivel0: "Increible! L'has clavat.",
     nivel1: "Quasi! Molt a prop.",
     nivel2: "Uf, una mica lluny...",
     nivel3: "Ni de broma!",
-    wa: (
-      _nombre: string,
-      estrellas: string,
-      _precio: number,
-      _real: number,
-      racha: number
-    ) => {
-      const numStars = [...estrellas].filter((c) => c === "⭐").length;
-      const starLabel = numStars > 0 ? `${numStars} estrelles ⭐` : "0 estrelles 💀";
-      return `He tret ${starLabel} a BATUT! 🔥 Porto una ratxa de ${racha} dies! Endevina tu el preu d'avui aqui: ${URL_WEB}`;
+    wa: (estrellas: string, racha: number) => {
+      const n = [...estrellas].filter((c) => c === "⭐").length;
+      const s = n > 0 ? `${n} estrelles` : "0 estrelles";
+      return `He tret ${s} a BATUT! Porto una ratxa de ${racha} dies! Endevina tu el preu d'avui aqui: ${URL_WEB}`;
     },
   },
 };
@@ -185,21 +179,19 @@ function WelcomePopup({ onClose }: { onClose: () => void }) {
         >
           BATUT!
         </h2>
-
         <div className="text-center space-y-3">
           <p className="text-base font-bold leading-snug" style={{ color: CHOCO }}>
-            ¿Adivinarás el precio real?
+            Adivinaras el precio real?
             <br />
-            <span className="font-normal opacity-70 text-sm">Un intento al día.</span>
+            <span className="font-normal opacity-70 text-sm">Un intento al dia.</span>
           </p>
           <div className="w-full border-t" style={{ borderColor: `${CHOCO}15` }} />
           <p className="text-base font-bold leading-snug" style={{ color: CHOCO }}>
-            Endevinaràs el preu real?
+            Endevinaras el preu real?
             <br />
             <span className="font-normal opacity-70 text-sm">Un intent al dia.</span>
           </p>
         </div>
-
         <button
           onClick={onClose}
           className="w-full font-black text-lg py-4 rounded-2xl tracking-widest active:scale-95 transition-transform duration-100 select-none"
@@ -210,7 +202,7 @@ function WelcomePopup({ onClose }: { onClose: () => void }) {
             letterSpacing: "0.05em",
           }}
         >
-          ¡A JUGAR!
+          A JUGAR!
         </button>
       </div>
     </div>
@@ -218,13 +210,7 @@ function WelcomePopup({ onClose }: { onClose: () => void }) {
 }
 
 // ── Modal de información ──────────────────────────────────────
-function InfoModal({
-  t,
-  onClose,
-}: {
-  t: (typeof T)["esp"];
-  onClose: () => void;
-}) {
+function InfoModal({ t, onClose }: { t: (typeof T)["esp"]; onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center px-6"
@@ -236,7 +222,6 @@ function InfoModal({
         style={{ backgroundColor: VANILLA, borderColor: `${CHOCO}20` }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Icono y título */}
         <div className="flex items-center gap-3">
           <div
             className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 border-2"
@@ -246,34 +231,28 @@ function InfoModal({
           </div>
           <h3
             className="font-black text-lg leading-tight"
-            style={{ color: CHOCO, fontFamily: "'Anton', 'Impact', sans-serif", letterSpacing: "0.02em" }}
+            style={{
+              color: CHOCO,
+              fontFamily: "'Anton', 'Impact', sans-serif",
+              letterSpacing: "0.02em",
+            }}
           >
             BATUT!
           </h3>
         </div>
-
-        {/* Texto principal */}
         <p className="text-sm leading-relaxed" style={{ color: CHOCO, opacity: 0.8 }}>
           {t.infoTexto}
         </p>
-
-        {/* Dedicatoria */}
         <p
           className="text-sm font-semibold text-center pt-1 border-t"
           style={{ color: CHOCO, opacity: 0.7, borderColor: `${CHOCO}15` }}
         >
-          {t.infoDedicatoria}
+          {t.infoDedicatoria} ❤️
         </p>
-
-        {/* Botón cerrar */}
         <button
           onClick={onClose}
           className="w-full font-bold text-sm py-3 rounded-2xl tracking-wide active:scale-95 transition-transform duration-100 select-none border"
-          style={{
-            backgroundColor: "transparent",
-            color: CHOCO,
-            borderColor: `${CHOCO}30`,
-          }}
+          style={{ backgroundColor: "transparent", color: CHOCO, borderColor: `${CHOCO}30` }}
         >
           {t.cerrar}
         </button>
@@ -302,25 +281,25 @@ export default function Game() {
   const t = T[lang];
 
   const {
-    nombre,
-    descripcion,
-    categoria,
-    precioReal,
-    urlImagen,
-    explicacionEsp,
-    explicacionCat,
+    nombreEsp, nombreCat,
+    descripcionEsp, descripcionCat,
+    categoriaEsp, categoriaCat,
+    precioReal, urlImagen,
+    explicacionEsp, explicacionCat,
   } = RETO_HOY;
 
+  const nombre      = lang === "cat" ? nombreCat      : nombreEsp;
+  const descripcion = lang === "cat" ? descripcionCat : descripcionEsp;
+  const categoria   = lang === "cat" ? categoriaCat   : categoriaEsp;
   const explicacion = lang === "cat" ? explicacionCat : explicacionEsp;
-  const feedback = getFeedback(precio, precioReal, t);
+
+  const feedback   = getFeedback(precio, precioReal, t);
   const porcentaje = (precio / 1000) * 100;
 
   useEffect(() => {
     try {
       Object.keys(localStorage).forEach((k) => {
-        if (k.startsWith("batut-2") && k !== LS_GAME_KEY) {
-          localStorage.removeItem(k);
-        }
+        if (k.startsWith("batut-2") && k !== LS_GAME_KEY) localStorage.removeItem(k);
       });
     } catch {}
   }, []);
@@ -343,15 +322,12 @@ export default function Game() {
     setShowWelcome(false);
   };
 
-  const waText = encodeURIComponent(
-    t.wa(nombre, feedback.estrellas, precio, precioReal, racha)
-  );
-  const waUrl = `https://wa.me/?text=${waText}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(t.wa(feedback.estrellas, racha))}`;
 
   return (
     <>
       {showWelcome && <WelcomePopup onClose={handleCloseWelcome} />}
-      {showInfo && <InfoModal t={t} onClose={() => setShowInfo(false)} />}
+      {showInfo    && <InfoModal t={t} onClose={() => setShowInfo(false)} />}
 
       <div
         className="min-h-screen w-full flex flex-col items-center justify-start px-4 pt-6 pb-10"
@@ -373,10 +349,7 @@ export default function Game() {
               >
                 BATUT!
               </h1>
-              <p
-                className="text-sm mt-0.5 font-medium"
-                style={{ color: CHOCO, opacity: 0.55 }}
-              >
+              <p className="text-sm mt-0.5 font-medium" style={{ color: CHOCO, opacity: 0.55 }}>
                 {t.subtitulo}
               </p>
             </div>
@@ -386,8 +359,8 @@ export default function Game() {
               <button
                 onClick={() => setShowInfo(true)}
                 className="w-8 h-8 rounded-full flex items-center justify-center border-2 active:scale-90 transition-transform duration-100 select-none shrink-0"
-                style={{ borderColor: `${CHOCO}35`, color: CHOCO }}
-                aria-label="Información"
+                style={{ borderColor: `${CHOCO}35` }}
+                aria-label="Informació"
               >
                 <span className="font-black text-sm leading-none" style={{ color: CHOCO, opacity: 0.5 }}>
                   i
@@ -406,8 +379,8 @@ export default function Game() {
                     className="text-xs font-bold px-3 py-1.5 rounded-full transition-all duration-150 select-none"
                     style={{
                       backgroundColor: lang === l ? CHOCO : "transparent",
-                      color: lang === l ? VANILLA : CHOCO,
-                      opacity: lang === l ? 1 : 0.45,
+                      color:           lang === l ? VANILLA : CHOCO,
+                      opacity:         lang === l ? 1 : 0.45,
                     }}
                   >
                     {l.toUpperCase()}
@@ -427,7 +400,7 @@ export default function Game() {
             }}
           >
             {/* Etiqueta + fecha */}
-            <div className="px-5 pt-5 pb-3 flex items-center justify-between">
+            <div className="px-5 pt-5 pb-2 flex items-center justify-between">
               <span
                 className="text-xs font-bold tracking-widest"
                 style={{ color: CHOCO, opacity: 0.45 }}
@@ -438,11 +411,18 @@ export default function Game() {
                 className="text-xs px-3 py-1 rounded-full font-medium border"
                 style={{ color: CHOCO, borderColor: `${CHOCO}20`, opacity: 0.6 }}
               >
-                {new Date().toLocaleDateString("es-ES", {
-                  day: "numeric",
-                  month: "short",
-                })}
+                {new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short" })}
               </span>
+            </div>
+
+            {/* Aviso margen — encima de la imagen */}
+            <div className="px-5 pb-3">
+              <p
+                className="text-xs text-center font-medium"
+                style={{ color: CHOCO, opacity: 0.45 }}
+              >
+                {t.margenAviso}
+              </p>
             </div>
 
             {/* Imagen */}
@@ -542,7 +522,6 @@ export default function Game() {
             {/* ── Ya apostó ── */}
             {apostado && (
               <div className="px-5 pb-6 space-y-4">
-                {/* Badge anti-trampas — activo cuando yaParticipo = true */}
                 {yaParticipo && (
                   <div
                     className="flex items-start gap-2 rounded-2xl px-4 py-3 border"
@@ -590,9 +569,7 @@ export default function Game() {
                     >
                       {t.tuapuesta}
                     </p>
-                    <p className="text-2xl font-black" style={{ color: CHOCO }}>
-                      {precio}€
-                    </p>
+                    <p className="text-2xl font-black" style={{ color: CHOCO }}>{precio}€</p>
                   </div>
                   <div
                     className="rounded-2xl p-4 text-center border"
@@ -604,13 +581,11 @@ export default function Game() {
                     >
                       {t.precioreal}
                     </p>
-                    <p className="text-2xl font-black" style={{ color: CHOCO }}>
-                      {precioReal}€
-                    </p>
+                    <p className="text-2xl font-black" style={{ color: CHOCO }}>{precioReal}€</p>
                   </div>
                 </div>
 
-                {/* ¿Por qué cuesta esto? */}
+                {/* Por que cuesta esto */}
                 <div
                   className="rounded-2xl px-4 py-4 border space-y-1.5"
                   style={{ backgroundColor: `${CHOCO}05`, borderColor: `${CHOCO}12` }}
@@ -634,11 +609,7 @@ export default function Game() {
                   className="flex items-center justify-center gap-2 w-full font-black text-base py-5 rounded-3xl active:scale-95 transition-transform duration-100 select-none"
                   style={{ backgroundColor: "#25D366", color: "#fff" }}
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="w-5 h-5 fill-white shrink-0"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
+                  <svg viewBox="0 0 24 24" className="w-5 h-5 fill-white shrink-0" xmlns="http://www.w3.org/2000/svg">
                     <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51a12.8 12.8 0 0 0-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
                   </svg>
                   {t.compartir}
@@ -655,14 +626,14 @@ export default function Game() {
               </p>
             )}
             <p className="text-xs" style={{ color: CHOCO, opacity: 0.4 }}>
-              Hecho con ❤️ por <span className="font-semibold">Joel E.</span>
+              {t.footer} ❤️
             </p>
             <a
               href="#"
               className="text-xs underline underline-offset-2 hover:opacity-70 transition-opacity"
               style={{ color: CHOCO, opacity: 0.4 }}
             >
-              Sígueme en Instagram
+              {t.footerIG}
             </a>
           </footer>
         </div>

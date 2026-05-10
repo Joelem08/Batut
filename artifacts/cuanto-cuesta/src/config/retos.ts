@@ -5,9 +5,12 @@
 // ============================================================
 
 export interface Reto {
-  nombre: string;
-  descripcion: string;
-  categoria: string;
+  nombreEsp: string;
+  nombreCat: string;
+  descripcionEsp: string;
+  descripcionCat: string;
+  categoriaEsp: string;
+  categoriaCat: string;
   precioReal: number;
   urlImagen: string;
   explicacionEsp: string;
@@ -17,9 +20,12 @@ export interface Reto {
 // ── Reto activo ──────────────────────────────────────────────
 // Cambia este objeto cada día para actualizar el juego.
 export const RETO_HOY: Reto = {
-  nombre: "Ladrillo Supremo",
-  descripcion: "Supreme — Edición limitada 2016",
-  categoria: "Coleccionismo",
+  nombreEsp: "Ladrillo Supremo",
+  nombreCat: "Maó Suprem",
+  descripcionEsp: "Supreme — Edición limitada 2016",
+  descripcionCat: "Supreme — Edició limitada 2016",
+  categoriaEsp: "Coleccionismo",
+  categoriaCat: "Col·leccionisme",
   precioReal: 150,
   urlImagen:
     "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Supreme_Brick.jpg/800px-Supreme_Brick.jpg",
@@ -32,9 +38,12 @@ export const RETO_HOY: Reto = {
 // ── Historial de retos anteriores ───────────────────────────
 export const RETOS_PASADOS: Reto[] = [
   {
-    nombre: "AirPods Pro (2ª Gen)",
-    descripcion: "Apple — Cancelación activa de ruido",
-    categoria: "Tecnología",
+    nombreEsp: "AirPods Pro (2ª Gen)",
+    nombreCat: "AirPods Pro (2a Gen)",
+    descripcionEsp: "Apple — Cancelación activa de ruido",
+    descripcionCat: "Apple — Cancel·lació activa de soroll",
+    categoriaEsp: "Tecnología",
+    categoriaCat: "Tecnologia",
     precioReal: 249,
     urlImagen:
       "https://store.storeimages.cdn-apple.com/4668/as-images.apple.com/is/MQTQ3?wid=532&hei=532&fmt=png-alpha&.v=1660803972361",
