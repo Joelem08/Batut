@@ -3,12 +3,14 @@ import { useState, useEffect, useCallback } from "react";
 // ============================================================
 //  CONFIGURACIÓN — Cambia estos valores para el reto de hoy
 // ============================================================
-const NOMBRE = "Ladrillo Supremo (Supreme Brick)";
-const DESCRIPCION = "Supreme — Edición limitada 2024";
+const NOMBRE = "Ladrillo Supremo";
+const DESCRIPCION = "Supreme — Edición limitada 2016";
 const CATEGORIA = "Coleccionismo";
 const PRECIO_REAL = 150;
 const URL_IMAGEN =
   "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&w=1000";
+const EXPLICACION_PRODUCTO =
+  "Lanzado por la marca Supreme en 2016, este ladrillo de arcilla se convirtió en un icono del hype, llegando a revenderse por cientos de euros a pesar de ser un objeto de construcción común.";
 const URL_WEB = "https://batut.replit.app";
 // ============================================================
 
@@ -17,13 +19,13 @@ const CHOCO = "#3D151C";
 const VANILLA = "#FFFECD";
 
 // ── Claves localStorage ──────────────────────────────────────
-const HOY = new Date().toISOString().slice(0, 10); // "YYYY-MM-DD"
+const HOY = new Date().toISOString().slice(0, 10);
 const LS_GAME_KEY = `batut-${HOY}`;
 const LS_STREAK_KEY = "batut-streak";
 
 // ── Racha ────────────────────────────────────────────────────
 interface StreakData {
-  lastPlayed: string; // YYYY-MM-DD
+  lastPlayed: string;
   count: number;
 }
 
@@ -43,9 +45,9 @@ function computeStreak(current: StreakData): number {
   const diffDays = Math.round(
     (today.getTime() - last.getTime()) / (1000 * 60 * 60 * 24)
   );
-  if (diffDays === 0) return current.count; // ya jugó hoy
-  if (diffDays <= 2) return current.count + 1; // consecutivo (margen 48h)
-  return 1; // racha rota
+  if (diffDays === 0) return current.count;
+  if (diffDays <= 2) return current.count + 1;
+  return 1;
 }
 
 function saveStreak(newCount: number) {
@@ -85,10 +87,11 @@ const T = {
     yajugaste: "Ya has participado hoy.",
     vuelvemañana: "¡Vuelve mañana para el siguiente reto!",
     racha: "Racha",
-    nivel0: "¡Brutal! Lo has clavado.",
-    nivel1: "¡Casi! Por muy poco.",
-    nivel2: "Te has quedado lejos...",
-    nivel3: "¡Ni de cerca!",
+    porqueTitle: "¿Por qué cuesta esto?",
+    nivel0: "¡Increíble! Lo has clavado.",
+    nivel1: "¡Casi! Muy cerca.",
+    nivel2: "Uf, un poco lejos...",
+    nivel3: "¡Ni de broma!",
     wa: (
       nombre: string,
       estrellas: string,
@@ -109,10 +112,11 @@ const T = {
     yajugaste: "Ja has participat avui.",
     vuelvemañana: "Torna demà per al següent repte!",
     racha: "Ratxa",
-    nivel0: "¡Brutal! L'has clavat.",
-    nivel1: "Quasi! Per molt poc.",
-    nivel2: "T'has quedat lluny...",
-    nivel3: "Ni de prop!",
+    porqueTitle: "Per què costa això?",
+    nivel0: "¡Increïble! L'has clavat.",
+    nivel1: "Quasi! Molt a prop.",
+    nivel2: "Uf, una mica lluny...",
+    nivel3: "Ni de broma!",
     wa: (
       nombre: string,
       estrellas: string,
@@ -125,16 +129,16 @@ const T = {
 };
 type Lang = "esp" | "cat";
 
-// ── Feedback (margen de victoria: 10%) ───────────────────────
+// ── Feedback (margen de victoria: 15%) ───────────────────────
 function getFeedback(
   apuesta: number,
   real: number,
   t: (typeof T)["esp"]
 ): { titulo: string; estrellas: string } {
   const pct = real > 0 ? (Math.abs(apuesta - real) / real) * 100 : 100;
-  if (pct <= 10) return { titulo: t.nivel0, estrellas: "⭐⭐⭐⭐⭐" };
-  if (pct <= 20) return { titulo: t.nivel1, estrellas: "⭐⭐⭐" };
-  if (pct <= 35) return { titulo: t.nivel2, estrellas: "⭐" };
+  if (pct <= 15) return { titulo: t.nivel0, estrellas: "⭐⭐⭐⭐⭐" };
+  if (pct <= 25) return { titulo: t.nivel1, estrellas: "⭐⭐⭐" };
+  if (pct <= 40) return { titulo: t.nivel2, estrellas: "⭐" };
   return { titulo: t.nivel3, estrellas: "💀" };
 }
 
@@ -142,20 +146,16 @@ function getFeedback(
 export default function Game() {
   const guardado = getGuardado();
 
-  // ── CONTROL ANTI-TRAMPAS ─────────────────────────────────
-  // Para probar el diseño final, el bloqueo está DESACTIVADO.
-  // Para reactivarlo, cambia la línea de abajo a:
+  // ── CONTROL ANTI-TRAMPAS ──────────────────────────────────
+  // Para reactivar el bloqueo diario, cambia esta línea por:
   //   const yaParticipo = guardado !== null;
   const yaParticipo = false; // ← TEMPORAL: desactivado para pruebas
   // ─────────────────────────────────────────────────────────
 
-  const streakData = getStreak();
-  const streakCount = computeStreak(streakData);
-
   const [lang, setLang] = useState<Lang>(guardado?.lang ?? "esp");
   const [precio, setPrecio] = useState(guardado?.precio ?? 500);
   const [apostado, setApostado] = useState(yaParticipo);
-  const [racha, setRacha] = useState(streakCount);
+  const [racha, setRacha] = useState(computeStreak(getStreak()));
 
   const t = T[lang];
   const feedback = getFeedback(precio, PRECIO_REAL, t);
@@ -201,12 +201,20 @@ export default function Game() {
         <div className="flex items-start justify-between">
           <div>
             <h1
-              className="text-5xl leading-none tracking-tight"
-              style={{ color: CHOCO, fontWeight: 900, fontFamily: "'Inter', sans-serif" }}
+              className="leading-none tracking-tight"
+              style={{
+                color: CHOCO,
+                fontFamily: "'Anton', 'Impact', sans-serif",
+                fontSize: "3.6rem",
+                letterSpacing: "0.01em",
+              }}
             >
               BATUT!
             </h1>
-            <p className="text-sm mt-1 font-medium" style={{ color: CHOCO, opacity: 0.55 }}>
+            <p
+              className="text-sm mt-0.5 font-medium"
+              style={{ color: CHOCO, opacity: 0.55 }}
+            >
               {t.subtitulo}
             </p>
           </div>
@@ -233,13 +241,13 @@ export default function Game() {
           </div>
         </div>
 
-        {/* ── Tarjeta (fondo transparente = mismo que body) ── */}
+        {/* ── Tarjeta (transparente = fusionada con el body) ── */}
         <div
           className="rounded-3xl border overflow-hidden"
           style={{
             backgroundColor: "transparent",
             borderColor: `${CHOCO}18`,
-            boxShadow: `0 1px 6px rgba(61,21,28,0.08)`,
+            boxShadow: `0 1px 8px rgba(61,21,28,0.08)`,
           }}
         >
           {/* Etiqueta + fecha */}
@@ -367,7 +375,7 @@ export default function Game() {
           {/* ── Ya apostó ── */}
           {apostado && (
             <div className="px-5 pb-6 space-y-4">
-              {/* Badge anti-trampas — se muestra cuando yaParticipo está activo */}
+              {/* Badge anti-trampas — activo cuando yaParticipo = true */}
               {yaParticipo && (
                 <div
                   className="flex items-start gap-2 rounded-2xl px-4 py-3 border"
@@ -453,6 +461,28 @@ export default function Game() {
                 </div>
               </div>
 
+              {/* ¿Por qué cuesta esto? */}
+              <div
+                className="rounded-2xl px-4 py-4 border space-y-1.5"
+                style={{
+                  backgroundColor: `${CHOCO}05`,
+                  borderColor: `${CHOCO}12`,
+                }}
+              >
+                <p
+                  className="text-xs font-black uppercase tracking-widest"
+                  style={{ color: CHOCO, opacity: 0.5 }}
+                >
+                  {t.porqueTitle}
+                </p>
+                <p
+                  className="text-sm leading-relaxed"
+                  style={{ color: CHOCO, opacity: 0.75 }}
+                >
+                  {EXPLICACION_PRODUCTO}
+                </p>
+              </div>
+
               {/* Botón WhatsApp */}
               <a
                 href={waUrl}
@@ -476,15 +506,16 @@ export default function Game() {
 
         {/* ── Footer ── */}
         <footer className="text-center space-y-1 pb-2">
-          {/* Racha visible desde el inicio */}
           {!apostado && racha > 0 && (
-            <p className="text-xs font-semibold mb-2" style={{ color: CHOCO, opacity: 0.5 }}>
+            <p
+              className="text-xs font-semibold mb-2"
+              style={{ color: CHOCO, opacity: 0.45 }}
+            >
               {t.racha}: {racha} 🔥
             </p>
           )}
           <p className="text-xs" style={{ color: CHOCO, opacity: 0.4 }}>
-            Hecho con ❤️ por{" "}
-            <span className="font-semibold">Joel E.</span>
+            Hecho con ❤️ por <span className="font-semibold">Joel E.</span>
           </p>
           <a
             href="#"
