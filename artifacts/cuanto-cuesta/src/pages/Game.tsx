@@ -15,6 +15,10 @@ const URL_WEB = "https://batut.replit.app";
 const HOY = new Date().toISOString().slice(0, 10);
 const LS_KEY = `batut-${HOY}`;
 
+// Paleta de marca
+const CHOCO = "#3D151C";
+const VANILLA = "#FFFECD";
+
 // ── Traducciones ─────────────────────────────────────────────
 const T = {
   esp: {
@@ -28,9 +32,9 @@ const T = {
     yajugaste: "Ya has participado hoy.",
     vuelvemañana: "¡Vuelve mañana para el siguiente reto!",
     nivel0: "¡Brutal! Lo has clavado.",
-    nivel1: "¡Casi! Te has quedado muy cerca.",
-    nivel2: "Frío, frío... hay que mejorar.",
-    nivel3: "¡Ni de lejos! Te has columpiado.",
+    nivel1: "¡Casi! Por muy poco.",
+    nivel2: "Te has quedado lejos...",
+    nivel3: "¡Ni de cerca!",
     wa: (nombre: string, estrellas: string, precio: number, real: number) =>
       `🏷️ BATUT — adivina el precio\n\nProducto: ${nombre}\nMi apuesta: ${precio}€\nPrecio real: ${real}€\n\n${estrellas}\n\n¡Juega tú también! ${URL_WEB}`,
   },
@@ -45,33 +49,26 @@ const T = {
     yajugaste: "Ja has participat avui.",
     vuelvemañana: "Torna demà per al següent repte!",
     nivel0: "¡Brutal! L'has clavat.",
-    nivel1: "Quasi! T'has quedat molt a prop.",
-    nivel2: "Fred, fred... cal millorar.",
-    nivel3: "Ni de lluny! T'has columpit.",
+    nivel1: "Quasi! Per molt poc.",
+    nivel2: "T'has quedat lluny...",
+    nivel3: "Ni de prop!",
     wa: (nombre: string, estrellas: string, precio: number, real: number) =>
       `🏷️ BATUT — endevina el preu\n\nProducte: ${nombre}\nLa meva aposta: ${precio}€\nPreu real: ${real}€\n\n${estrellas}\n\nJuga tu també! ${URL_WEB}`,
   },
 };
 type Lang = "esp" | "cat";
 
-// ── Lógica de feedback ───────────────────────────────────────
+// ── Lógica de feedback (margen 10%) ──────────────────────────
 function getFeedback(
   apuesta: number,
   real: number,
   t: (typeof T)["esp"]
-): { titulo: string; estrellas: string; colorClass: string } {
+): { titulo: string; estrellas: string } {
   const pct = real > 0 ? (Math.abs(apuesta - real) / real) * 100 : 100;
-  if (pct <= 5)
-    return {
-      titulo: t.nivel0,
-      estrellas: "⭐⭐⭐⭐⭐",
-      colorClass: "text-yellow-300",
-    };
-  if (pct <= 15)
-    return { titulo: t.nivel1, estrellas: "⭐⭐⭐", colorClass: "text-yellow-300" };
-  if (pct <= 30)
-    return { titulo: t.nivel2, estrellas: "⭐", colorClass: "text-amber-400" };
-  return { titulo: t.nivel3, estrellas: "💀", colorClass: "text-red-400" };
+  if (pct <= 10) return { titulo: t.nivel0, estrellas: "⭐⭐⭐⭐⭐" };
+  if (pct <= 20) return { titulo: t.nivel1, estrellas: "⭐⭐⭐" };
+  if (pct <= 35) return { titulo: t.nivel2, estrellas: "⭐" };
+  return { titulo: t.nivel3, estrellas: "💀" };
 }
 
 // ── localStorage ─────────────────────────────────────────────
@@ -102,7 +99,6 @@ export default function Game() {
   const feedback = getFeedback(precio, PRECIO_REAL, t);
   const porcentaje = (precio / 1000) * 100;
 
-  // Limpia entradas de días anteriores
   useEffect(() => {
     try {
       Object.keys(localStorage).forEach((k) => {
@@ -112,9 +108,7 @@ export default function Game() {
   }, []);
 
   const handleSlider = useCallback(
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      setPrecio(Number(e.target.value));
-    },
+    (e: React.ChangeEvent<HTMLInputElement>) => setPrecio(Number(e.target.value)),
     []
   );
 
@@ -128,27 +122,23 @@ export default function Game() {
   );
   const waUrl = `https://wa.me/?text=${waText}`;
 
-  // Colores de marca
-  const BG = "#3D151C";
-  const VANILLA = "#FFFECD";
-  const CARD_BG = "#2e0f15";
-
   return (
     <div
       className="min-h-screen w-full flex flex-col items-center justify-start px-4 pt-6 pb-10"
-      style={{ backgroundColor: BG }}
+      style={{ backgroundColor: VANILLA }}
     >
       <div className="w-full max-w-sm flex flex-col gap-5">
-        {/* ── Header global ── */}
+
+        {/* ── Header ── */}
         <div className="flex items-start justify-between">
           <div>
             <h1
-              className="text-5xl font-black tracking-tight leading-none"
-              style={{ color: VANILLA }}
+              className="text-5xl leading-none tracking-tight"
+              style={{ color: CHOCO, fontWeight: 900, fontFamily: "'Inter', sans-serif" }}
             >
               BATUT
             </h1>
-            <p className="text-sm mt-1 font-medium opacity-70" style={{ color: VANILLA }}>
+            <p className="text-sm mt-1 font-medium" style={{ color: CHOCO, opacity: 0.55 }}>
               {t.subtitulo}
             </p>
           </div>
@@ -156,7 +146,7 @@ export default function Game() {
           {/* Selector de idioma */}
           <div
             className="flex items-center gap-1 mt-1 rounded-full px-1 py-1 border"
-            style={{ borderColor: `${VANILLA}40` }}
+            style={{ borderColor: `${CHOCO}35` }}
           >
             {(["esp", "cat"] as Lang[]).map((l) => (
               <button
@@ -164,9 +154,9 @@ export default function Game() {
                 onClick={() => setLang(l)}
                 className="text-xs font-bold px-3 py-1.5 rounded-full transition-all duration-150 select-none"
                 style={{
-                  backgroundColor: lang === l ? VANILLA : "transparent",
-                  color: lang === l ? BG : VANILLA,
-                  opacity: lang === l ? 1 : 0.6,
+                  backgroundColor: lang === l ? CHOCO : "transparent",
+                  color: lang === l ? VANILLA : CHOCO,
+                  opacity: lang === l ? 1 : 0.45,
                 }}
               >
                 {l.toUpperCase()}
@@ -178,28 +168,21 @@ export default function Game() {
         {/* ── Tarjeta ── */}
         <div
           className="rounded-3xl border overflow-hidden"
-          style={{ backgroundColor: CARD_BG, borderColor: `${VANILLA}30` }}
+          style={{ backgroundColor: "#fffef5", borderColor: `${CHOCO}18` }}
         >
           {/* Etiqueta + fecha */}
           <div className="px-5 pt-5 pb-3 flex items-center justify-between">
             <span
-              className="text-xs font-bold tracking-widest opacity-60"
-              style={{ color: VANILLA }}
+              className="text-xs font-bold tracking-widest"
+              style={{ color: CHOCO, opacity: 0.45 }}
             >
               {t.retodiario}
             </span>
             <span
-              className="text-xs px-3 py-1 rounded-full font-medium"
-              style={{
-                backgroundColor: `${VANILLA}15`,
-                color: VANILLA,
-                opacity: 0.7,
-              }}
+              className="text-xs px-3 py-1 rounded-full font-medium border"
+              style={{ color: CHOCO, borderColor: `${CHOCO}20`, opacity: 0.6 }}
             >
-              {new Date().toLocaleDateString("es-ES", {
-                day: "numeric",
-                month: "short",
-              })}
+              {new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short" })}
             </span>
           </div>
 
@@ -207,7 +190,7 @@ export default function Game() {
           <div className="px-5">
             <div
               className="relative rounded-2xl aspect-square flex items-center justify-center overflow-hidden"
-              style={{ backgroundColor: `${VANILLA}08` }}
+              style={{ backgroundColor: `${CHOCO}06` }}
             >
               <img
                 src={URL_IMAGEN}
@@ -215,14 +198,15 @@ export default function Game() {
                 className="w-4/5 h-4/5 object-contain"
                 onError={(e) => {
                   (e.target as HTMLImageElement).src =
-                    "https://placehold.co/400x400/3D151C/FFFECD?text=Producto";
+                    "https://placehold.co/400x400/FFFECD/3D151C?text=Producto";
                 }}
               />
               <span
-                className="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-full font-medium"
+                className="absolute top-3 left-3 text-xs px-2.5 py-1 rounded-full font-medium border"
                 style={{
-                  backgroundColor: `${VANILLA}15`,
-                  color: VANILLA,
+                  backgroundColor: `${VANILLA}cc`,
+                  color: CHOCO,
+                  borderColor: `${CHOCO}15`,
                   backdropFilter: "blur(6px)",
                 }}
               >
@@ -233,10 +217,10 @@ export default function Game() {
 
           {/* Nombre producto */}
           <div className="px-5 pt-4 pb-2">
-            <p className="font-bold text-lg leading-snug" style={{ color: VANILLA }}>
+            <p className="font-bold text-lg leading-snug" style={{ color: CHOCO }}>
               {NOMBRE}
             </p>
-            <p className="text-sm mt-0.5 opacity-50" style={{ color: VANILLA }}>
+            <p className="text-sm mt-0.5" style={{ color: CHOCO, opacity: 0.45 }}>
               {DESCRIPCION}
             </p>
           </div>
@@ -244,16 +228,10 @@ export default function Game() {
           {/* Precio grande */}
           <div className="px-5 pb-3">
             <div className="flex items-baseline justify-center py-3">
-              <span
-                className="text-6xl font-black tabular-nums"
-                style={{ color: VANILLA }}
-              >
+              <span className="text-6xl font-black tabular-nums" style={{ color: CHOCO }}>
                 {precio}
               </span>
-              <span
-                className="text-2xl font-bold ml-1 opacity-70"
-                style={{ color: VANILLA }}
-              >
+              <span className="text-2xl font-bold ml-1" style={{ color: CHOCO, opacity: 0.5 }}>
                 €
               </span>
             </div>
@@ -262,11 +240,10 @@ export default function Game() {
           {/* ── Sin apostar ── */}
           {!apostado && (
             <div className="px-5 pb-6 space-y-5">
-              {/* Slider */}
               <div className="space-y-3">
                 <div
-                  className="flex justify-between text-xs font-medium opacity-50 px-1"
-                  style={{ color: VANILLA }}
+                  className="flex justify-between text-xs font-medium px-1"
+                  style={{ color: CHOCO, opacity: 0.45 }}
                 >
                   <span>0€</span>
                   <span>500€</span>
@@ -283,24 +260,23 @@ export default function Game() {
                   style={{
                     height: "28px",
                     borderRadius: "14px",
-                    background: `linear-gradient(to right, ${VANILLA} 0%, ${VANILLA} ${porcentaje}%, rgba(255,254,205,0.15) ${porcentaje}%, rgba(255,254,205,0.15) 100%)`,
+                    background: `linear-gradient(to right, ${CHOCO} 0%, ${CHOCO} ${porcentaje}%, rgba(61,21,28,0.12) ${porcentaje}%, rgba(61,21,28,0.12) 100%)`,
                     outline: "none",
                     WebkitAppearance: "none",
                   }}
                 />
                 <p
-                  className="text-xs text-center opacity-40"
-                  style={{ color: VANILLA }}
+                  className="text-xs text-center"
+                  style={{ color: CHOCO, opacity: 0.35 }}
                 >
                   {t.instruccion}
                 </p>
               </div>
 
-              {/* Botón apostar */}
               <button
                 onClick={handleApostar}
                 className="w-full font-black text-lg py-5 rounded-3xl tracking-widest active:scale-95 transition-transform duration-100 select-none"
-                style={{ backgroundColor: VANILLA, color: BG }}
+                style={{ backgroundColor: CHOCO, color: VANILLA }}
               >
                 {t.apostar}
               </button>
@@ -313,24 +289,26 @@ export default function Game() {
               {/* Badge anti-trampas */}
               {yaParticipo && (
                 <div
-                  className="flex items-start gap-2 rounded-2xl px-4 py-3"
-                  style={{ backgroundColor: `${VANILLA}12`, border: `1px solid ${VANILLA}25` }}
+                  className="flex items-start gap-2 rounded-2xl px-4 py-3 border"
+                  style={{ borderColor: `${CHOCO}18`, backgroundColor: `${CHOCO}07` }}
                 >
                   <span className="text-base">🔒</span>
-                  <p className="text-xs leading-snug opacity-80" style={{ color: VANILLA }}>
+                  <p className="text-xs leading-snug" style={{ color: CHOCO, opacity: 0.7 }}>
                     {t.yajugaste}{" "}
-                    <span className="font-bold opacity-100">{t.vuelvemañana}</span>
+                    <span className="font-bold" style={{ opacity: 1 }}>
+                      {t.vuelvemañana}
+                    </span>
                   </p>
                 </div>
               )}
 
               {/* Feedback */}
               <div
-                className="rounded-2xl p-5 text-center space-y-2"
-                style={{ backgroundColor: `${VANILLA}10` }}
+                className="rounded-2xl p-5 text-center space-y-2 border"
+                style={{ backgroundColor: `${CHOCO}06`, borderColor: `${CHOCO}12` }}
               >
                 <p className="text-3xl">{feedback.estrellas}</p>
-                <p className={`font-black text-lg ${feedback.colorClass}`}>
+                <p className="font-black text-lg" style={{ color: CHOCO }}>
                   {feedback.titulo}
                 </p>
               </div>
@@ -338,30 +316,30 @@ export default function Game() {
               {/* Comparativa */}
               <div className="grid grid-cols-2 gap-3">
                 <div
-                  className="rounded-2xl p-4 text-center"
-                  style={{ backgroundColor: `${VANILLA}10` }}
+                  className="rounded-2xl p-4 text-center border"
+                  style={{ backgroundColor: `${CHOCO}05`, borderColor: `${CHOCO}12` }}
                 >
                   <p
-                    className="text-xs font-medium uppercase tracking-wide mb-1 opacity-50"
-                    style={{ color: VANILLA }}
+                    className="text-xs font-medium uppercase tracking-wide mb-1"
+                    style={{ color: CHOCO, opacity: 0.45 }}
                   >
                     {t.tuapuesta}
                   </p>
-                  <p className="text-2xl font-black" style={{ color: VANILLA }}>
+                  <p className="text-2xl font-black" style={{ color: CHOCO }}>
                     {precio}€
                   </p>
                 </div>
                 <div
-                  className="rounded-2xl p-4 text-center"
-                  style={{ backgroundColor: `${VANILLA}20` }}
+                  className="rounded-2xl p-4 text-center border"
+                  style={{ backgroundColor: `${CHOCO}12`, borderColor: `${CHOCO}20` }}
                 >
                   <p
-                    className="text-xs font-medium uppercase tracking-wide mb-1 opacity-70"
-                    style={{ color: VANILLA }}
+                    className="text-xs font-medium uppercase tracking-wide mb-1"
+                    style={{ color: CHOCO, opacity: 0.6 }}
                   >
                     {t.precioreal}
                   </p>
-                  <p className="text-2xl font-black" style={{ color: VANILLA }}>
+                  <p className="text-2xl font-black" style={{ color: CHOCO }}>
                     {PRECIO_REAL}€
                   </p>
                 </div>
@@ -390,14 +368,14 @@ export default function Game() {
 
         {/* ── Footer ── */}
         <footer className="text-center space-y-1 pb-2">
-          <p className="text-xs opacity-40" style={{ color: VANILLA }}>
-            Hecho con ⚡ por{" "}
-            <span className="font-semibold opacity-70">Joel E.</span>
+          <p className="text-xs" style={{ color: CHOCO, opacity: 0.4 }}>
+            Hecho con ❤️ por{" "}
+            <span className="font-semibold" style={{ opacity: 1 }}>Joel E.</span>
           </p>
           <a
             href="#"
-            className="text-xs underline underline-offset-2 opacity-40 hover:opacity-70 transition-opacity"
-            style={{ color: VANILLA }}
+            className="text-xs underline underline-offset-2 hover:opacity-70 transition-opacity"
+            style={{ color: CHOCO, opacity: 0.4 }}
           >
             Sígueme en Instagram
           </a>
@@ -411,18 +389,18 @@ export default function Game() {
           width: 34px;
           height: 34px;
           border-radius: 50%;
-          background: ${BG};
-          border: 3px solid ${VANILLA};
-          box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+          background: ${VANILLA};
+          border: 3px solid ${CHOCO};
+          box-shadow: 0 2px 10px rgba(61,21,28,0.25);
           cursor: pointer;
         }
         input[type="range"]::-moz-range-thumb {
           width: 34px;
           height: 34px;
           border-radius: 50%;
-          background: ${BG};
-          border: 3px solid ${VANILLA};
-          box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+          background: ${VANILLA};
+          border: 3px solid ${CHOCO};
+          box-shadow: 0 2px 10px rgba(61,21,28,0.25);
           cursor: pointer;
         }
       `}</style>
