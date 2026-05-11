@@ -332,10 +332,10 @@ export default function Game() {
         style={{
           backgroundColor: VANILLA,
           backgroundImage: `
-            radial-gradient(circle, rgba(61,21,28,0.09) 1px, transparent 1px),
-            radial-gradient(circle, rgba(61,21,28,0.07) 1.5px, transparent 1.5px),
-            radial-gradient(circle, rgba(61,21,28,0.06) 1px, transparent 1px),
-            radial-gradient(circle, rgba(61,21,28,0.05) 1px, transparent 1px)
+            radial-gradient(circle, rgba(61,21,28,0.18) 1px, transparent 1px),
+            radial-gradient(circle, rgba(61,21,28,0.14) 1.5px, transparent 1.5px),
+            radial-gradient(circle, rgba(61,21,28,0.11) 1px, transparent 1px),
+            radial-gradient(circle, rgba(61,21,28,0.09) 1px, transparent 1px)
           `,
           backgroundSize: "97px 103px, 149px 151px, 211px 199px, 67px 71px",
           backgroundPosition: "0 0, 37px 53px, 71px 19px, 13px 83px",
