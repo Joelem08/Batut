@@ -20,19 +20,18 @@ export interface Reto {
 // ── Reto activo ──────────────────────────────────────────────
 // Cambia este objeto cada día para actualizar el juego.
 export const RETO_HOY: Reto = {
-  nombreEsp: "Ladrillo Supremo",
-  nombreCat: "Maó Suprem",
+  nombreEsp: "Ladrillo Supremo (Supreme)",
+  nombreCat: "Maó Suprem (Supreme)",
   descripcionEsp: "Supreme — Edición limitada 2016",
   descripcionCat: "Supreme — Edició limitada 2016",
   categoriaEsp: "Coleccionismo",
   categoriaCat: "Col·leccionisme",
   precioReal: 150,
-  urlImagen:
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Supreme_Brick.jpg/800px-Supreme_Brick.jpg",
+  urlImagen: "https://i.imgur.com/8QzQ4OQ.png",
   explicacionEsp:
-    "Lanzado por la marca Supreme en 2016, este ladrillo de arcilla se convirtió en un icono del hype, llegando a revenderse por cientos de euros a pesar de ser un objeto de construcción común.",
+    "Un ladrillo de arcilla lanzado por Supreme en 2016. Se convirtio en un objeto de culto, llegando a revenderse por cientos de euros como pieza de coleccionismo.",
   explicacionCat:
-    "Llançat per la marca Supreme el 2016, aquest maó d'argila es va convertir en una icona del hype, arribant a revendres per centenars d'euros malgrat ser un objecte de construcció comú.",
+    "Un totxo d'argila llançat per Supreme el 2016. Es va convertir en un objecte de culte, arribant a revendre's per centenars d'euros com a peca de col·leccionisme.",
 };
 
 // ── Historial de retos anteriores ───────────────────────────

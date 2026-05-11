@@ -96,8 +96,8 @@ const T = {
     porqueTitle: "Por que cuesta esto?",
     jugar: "A JUGAR!",
     cerrar: "Cerrar",
-    footer: "Hecho con por Joel E.",
-    footerIG: "Sigueme en Instagram",
+    footer: "Hecho con ❤️ por Joel E.",
+    footerIG: "Instagram (@tu_usuario) (Proximamente)",
     infoTexto:
       "Este proyecto es un juego creado sin animo de lucro. No pretende ser una copia de ninguna marca, esta hecho con amor para jugar y disfrutar.",
     infoDedicatoria: "Dedicado a mi madre, que me apoya en todo.",
@@ -126,8 +126,8 @@ const T = {
     porqueTitle: "Per que costa aixo?",
     jugar: "A JUGAR!",
     cerrar: "Tancar",
-    footer: "Fet amb per Joel E.",
-    footerIG: "Segueix-me a Instagram",
+    footer: "Fet amb ❤️ per Joel E.",
+    footerIG: "Instagram (@tu_usuario) (Proximament)",
     infoTexto:
       "Aquest projecte es un joc creat sense anim de lucre. No preten ser una copia de cap marca, esta fet amb amor per jugar i gaudir.",
     infoDedicatoria: "Dedicat a la meva mare, que em recolza en tot.",
@@ -266,9 +266,7 @@ export default function Game() {
   const guardado = getGuardado();
 
   // ── CONTROL ANTI-TRAMPAS ──────────────────────────────────
-  // Para reactivar el bloqueo diario, cambia esta línea por:
-  //   const yaParticipo = guardado !== null;
-  const yaParticipo = false; // ← TEMPORAL: desactivado para pruebas
+  const yaParticipo = guardado !== null;
   // ─────────────────────────────────────────────────────────
 
   const [lang, setLang] = useState<Lang>(guardado?.lang ?? "cat");
