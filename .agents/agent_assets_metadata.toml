@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "54IvmoH9tw38HcH3HIuXi"
+uri = "file://artifacts/cuanto-cuesta/public/images/supreme-brick.png"
+type = "image"
+title = "supreme brick product photo"
