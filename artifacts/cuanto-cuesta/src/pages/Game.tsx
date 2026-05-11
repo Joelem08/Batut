@@ -320,7 +320,7 @@ export default function Game() {
     setShowWelcome(false);
   };
 
-  const waUrl = `https://wa.me/?text=${encodeURIComponent(t.wa(feedback.estrellas, racha))}`;
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(t.wa(feedback.estrellas, racha).replace(URL_WEB, typeof window !== "undefined" ? window.location.href.split("?")[0].replace(/\/$/, "") : URL_WEB))}`;
 
   return (
     <>
@@ -329,7 +329,11 @@ export default function Game() {
 
       <div
         className="min-h-screen w-full flex flex-col items-center justify-start px-4 pt-6 pb-10"
-        style={{ backgroundColor: VANILLA }}
+        style={{
+          backgroundColor: VANILLA,
+          backgroundImage: `radial-gradient(circle, rgba(61,21,28,0.07) 1px, transparent 1px)`,
+          backgroundSize: "18px 18px",
+        }}
       >
         <div className="w-full max-w-sm flex flex-col gap-5">
 
@@ -374,6 +378,7 @@ export default function Game() {
                   <button
                     key={l}
                     onClick={() => setLang(l)}
+                    translate="no"
                     className="text-xs font-bold px-3 py-1.5 rounded-full transition-all duration-150 select-none"
                     style={{
                       backgroundColor: lang === l ? CHOCO : "transparent",
@@ -381,7 +386,7 @@ export default function Game() {
                       opacity:         lang === l ? 1 : 0.45,
                     }}
                   >
-                    {l.toUpperCase()}
+                    {l === "esp" ? "ESP" : "CAT"}
                   </button>
                 ))}
               </div>
