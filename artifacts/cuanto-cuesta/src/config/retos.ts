@@ -20,18 +20,18 @@ export interface Reto {
 // ── Reto activo ──────────────────────────────────────────────
 // Cambia este objeto cada día para actualizar el juego.
 export const RETO_HOY: Reto = {
-  nombreEsp: "Ladrillo Supremo (Supreme)",
-  nombreCat: "Maó Suprem (Supreme)",
-  descripcionEsp: "Supreme — Edición limitada 2016",
-  descripcionCat: "Supreme — Edició limitada 2016",
-  categoriaEsp: "Coleccionismo",
-  categoriaCat: "Col·leccionisme",
-  precioReal: 150,
-  urlImagen: "/images/supreme-brick.png",
+  nombreEsp: "1 KG DE PATATAS LA BONNOTTE",
+  nombreCat: "1 KG DE PATATES LA BONNOTTE",
+  descripcionEsp: "Noirmoutier, Francia — La patata más cara del mundo",
+  descripcionCat: "Noirmoutier, França — La patata més cara del món",
+  categoriaEsp: "Gastronomía",
+  categoriaCat: "Gastronomia",
+  precioReal: 500,
+  urlImagen: "/images/la-bonnotte.png",
   explicacionEsp:
-    "Un ladrillo de arcilla lanzado por Supreme en 2016. Se convirtio en un objeto de culto, llegando a revenderse por cientos de euros como pieza de coleccionismo.",
+    "Una variedad cultivada en la isla de Noirmoutier, Francia. Su precio se debe a su extrema fragilidad, produccion limitada y recoleccion manual 90 dias despues de la siembra.",
   explicacionCat:
-    "Un totxo d'argila llançat per Supreme el 2016. Es va convertir en un objecte de culte, arribant a revendre's per centenars d'euros com a peca de col·leccionisme.",
+    "Una varietat cultivada a l'illa de Noirmoutier, Franca. El seu preu es deu a la seva extrema fragilitat, produccio limitada i collita manual 90 dies despres de la sembra.",
 };
 
 // ── Historial de retos anteriores ───────────────────────────

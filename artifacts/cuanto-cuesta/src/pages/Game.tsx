@@ -331,8 +331,13 @@ export default function Game() {
         className="min-h-screen w-full flex flex-col items-center justify-start px-4 pt-6 pb-10"
         style={{
           backgroundColor: VANILLA,
-          backgroundImage: `radial-gradient(circle, rgba(61,21,28,0.07) 1px, transparent 1px)`,
-          backgroundSize: "18px 18px",
+          backgroundImage: `
+            radial-gradient(circle, rgba(61,21,28,0.10) 1.2px, transparent 1.2px),
+            radial-gradient(circle, rgba(61,21,28,0.08) 1px, transparent 1px),
+            radial-gradient(circle, rgba(61,21,28,0.06) 0.8px, transparent 0.8px)
+          `,
+          backgroundSize: "29px 31px, 17px 19px, 41px 37px",
+          backgroundPosition: "0 0, 9px 13px, 22px 7px",
         }}
       >
         <div className="w-full max-w-sm flex flex-col gap-5">
