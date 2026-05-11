@@ -27,7 +27,7 @@ export const RETO_HOY: Reto = {
   categoriaEsp: "Coleccionismo",
   categoriaCat: "Col·leccionisme",
   precioReal: 150,
-  urlImagen: "https://images.unsplash.com/photo-1590234930335-502801e05031?q=80&w=1000",
+  urlImagen: "/images/supreme-brick.jpg",
   explicacionEsp:
     "Un ladrillo de arcilla lanzado por Supreme en 2016. Se convirtio en un objeto de culto, llegando a revenderse por cientos de euros como pieza de coleccionismo.",
   explicacionCat:
