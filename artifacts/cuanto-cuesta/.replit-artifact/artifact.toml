@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "¿Cuánto cuesta?"
+title = "BATUT!"
 version = "1.0.0"
 id = "artifacts/cuanto-cuesta"
 router = "path"
